@@ -1,0 +1,108 @@
+---
+import '@/styles/global.css';
+import DynamicProbe from '@/components/dynamic/DynamicProbe.astro';
+import { buildCanonicalUrl, getSiteEnv, shouldNoIndex } from '@/lib/env';
+
+export const prerender = true;
+
+const siteEnv = getSiteEnv();
+const noIndex = shouldNoIndex();
+const canonicalUrl = buildCanonicalUrl('/');
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rand. — 親子で見つける、6年間の相棒。</title>
+    <meta
+      name="description"
+      content="ランドセル専門WEBメディア rand. の最小開発基盤（Phase 1-A）。"
+    />
+    <link rel="canonical" href={canonicalUrl} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+  </head>
+  <body class="bg-paper text-ink">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+    >
+      本文へスキップ
+    </a>
+
+    <header class="border-b border-border bg-paper">
+      <div class="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between px-4 lg:px-8">
+        <span class="inline-flex h-11 w-11 items-center justify-center text-xs text-text-secondary" aria-hidden="true">
+          —
+        </span>
+        <a href="/" class="rand-logo" aria-label="rand. トップページ">
+          rand.
+        </a>
+        <span class="inline-flex h-11 w-11 items-center justify-center text-xs text-text-secondary" aria-hidden="true">
+          —
+        </span>
+      </div>
+    </header>
+
+    <main id="main-content" class="mx-auto max-w-[1200px]">
+      <section class="bg-feature px-4 py-8 lg:px-8 lg:py-12">
+        <p class="m-0 font-display text-xs font-bold tracking-[0.04em] uppercase">
+          PHASE 1-A / FOUNDATION
+        </p>
+        <h1 class="mt-3 mb-2 text-[26px] leading-[1.5] font-bold tracking-[0.02em] lg:text-[36px]">
+          親子で見つける、6年間の相棒。
+        </h1>
+        <p class="m-0 max-w-[720px] text-sm leading-[1.8]">
+          Astro + Cloudflare Workers Static Assets による最小構成の稼働確認ページです（環境:
+          <code class="font-mono">{siteEnv}</code>）。本ページは静的HTMLとして配信され、下記ブロックのみ動的
+          Workers Server Island で評価されます。
+        </p>
+      </section>
+
+      <section class="px-4 py-8 lg:px-8" aria-labelledby="runtime-check-heading">
+        <h2
+          id="runtime-check-heading"
+          class="m-0 font-display text-[28px] leading-[1.15] font-extrabold tracking-[-0.025em] lg:text-[36px]"
+        >
+          RUNTIME CHECK.
+        </h2>
+        <p class="mt-1 mb-4 text-xs text-text-secondary">
+          静的配信と動的ルート（Server Island / API）の疎通確認
+        </p>
+
+        <div class="min-h-[76px] max-w-[720px]">
+          <DynamicProbe server:defer>
+            <div
+              slot="fallback"
+              class="min-h-[76px] border border-border bg-cream px-4 py-3 text-sm text-text-secondary"
+              data-testid="dynamic-probe-fallback"
+            >
+              動的ランタイム状態を確認中…
+            </div>
+          </DynamicProbe>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a
+            href="/api/health"
+            class="inline-flex min-h-11 items-center justify-center rounded-[2px] bg-ink px-4 py-2 text-sm font-bold text-paper no-underline"
+          >
+            動的ヘルスチェック (/api/health)
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-12 border-t border-border bg-cream px-4 py-8 lg:px-8">
+      <div class="mx-auto max-w-[1200px]">
+        <p class="m-0 font-display text-[26px] leading-none font-extrabold tracking-[-0.06em] text-ink">
+          rand.
+        </p>
+        <p class="mt-2 mb-0 text-xs text-text-secondary">
+          親子で見つける、6年間の相棒。（Phase 1-A 開発基盤・非公開確認用）
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

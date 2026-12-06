@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build & Astro / Wrangler outputs
+dist/
+.astro/
+.wrangler/
+
+# Local environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Test & coverage outputs
+playwright-report/
+test-results/
+coverage/
+
+# Non-public UGC / originals / local staging (NEVER commit)
+local-media/
+private-ugc/
+
+# OS & editor files
+.DS_Store
+*.log
+npm-debug.log*

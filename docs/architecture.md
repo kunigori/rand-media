@@ -26,19 +26,29 @@
 
 ---
 
-## 2. 公式仕様・互換性調査結果（2026-12-06 確認）
+## 2. 公式仕様・互換性調査結果および Phase 1-A 実動確定値（2026-12-06 確認）
 
-Phase 1-A の初期化時に、以下をベースに実機インストール・ビルド検証のうえ `package-lock.json` で厳密固定する。
+Phase 1-A で実機インストール・ビルド・ローカル `workerd`（`wrangler dev`）起動検証を完了し、`package-lock.json` で厳密固定した。
 
-| 技術要素 | 選定候補バージョン（2026-12-06確認） | 互換性・重要仕様 | 公式確認先 |
+| 技術要素 | 確定バージョン（`package.json` 固定） | 実動検証で確認した重要仕様 | 公式確認先 |
 |---|---|---|---|
-| **Node.js** | **24.x LTS 推奨**（ローカル確認: `v24.7.0`）※正本記載の 22.x は 2027-04-30 EOL のため ADR-001 で変更提案 | Astro 7 最低要件 `>=22.22.0`（偶数 LTS のみ対応、奇数版非対応）。Node 24 LTS は 2028-04-30 までサポート | https://nodejs.org/en/about/previous-releases / https://docs.astro.build/ |
-| **Astro** | `astro` `7.x`（最新確認 `7.4.14`） | Astro 5+ で `output: 'hybrid'` 廃止。既定 `output: 'static'` で静的生成＋必要ルートのみ `prerender = false` / Server Islands (`server:defer`) を併用可能。内部 Zod は **Zod 4**（`astro/zod` インポート推奨） | https://docs.astro.build/ |
-| **Cloudflare Adapter** | `@astrojs/cloudflare` `14.x`（最新確認 `14.4.10`、Astro 7 対応） | Workers Static Assets 前提。`wrangler.jsonc` を使用。v13+ では開発・ビルドが `workerd` ベースになるため、プリレンダリングで Node API (`fs`/`sharp`) が必要な場合は `prerenderEnvironment: 'node'` を Phase 1-A で検証 | https://docs.astro.build/en/guides/integrations-guide/cloudflare/ |
-| **MDX / Sitemap** | `@astrojs/mdx` `8.1.6` / `@astrojs/sitemap` `3.7.7` | Astro 7 互換版を Phase 1-A で `astro add` / `npm ci` 検証 | https://docs.astro.build/ |
-| **Tailwind CSS** | `tailwindcss` + `@tailwindcss/vite` `4.3.5` | Tailwind v4 公式方式（旧 `@astrojs/tailwind` 不採用）。`astro.config.mjs` の `vite.plugins` に登録し、CSS 内 `@theme` で `tokens.css` の CSS 変数を参照（二重定義なし） | https://tailwindcss.com/docs/installation/framework-guides/astro |
-| **Wrangler** | `wrangler` `4.x`（最新確認 `4.169.0`〜`4.171.0`） | `wrangler.jsonc` で `assets.directory: "./dist"`, `compatibility_date` 固定, `nodejs_compat`, D1/R2 バインディング管理。`_headers` / `_redirects` は静的アセットのみ適用（SSR ルートには不適用） | https://developers.cloudflare.com/workers/static-assets/ |
-| **TypeScript / 補助** | TypeScript (`strict`), `sharp`, `tsx`, `@playwright/test` | Phase 1-A で最小構成（`astro check` + Playwright）、Phase 1-B で画像処理・検証スクリプト依存を追加固定 | https://docs.astro.build/ |
+| **Node.js** | **24.x LTS**（`.nvmrc`: `24`、`engines`: `>=24.0.0 <25.0.0`、検証環境 `v24.7.0`） | Astro 7 偶数 LTS 正式対応（2028-04-30 EOL） | https://nodejs.org/en/about/previous-releases |
+| **Astro** | `astro` `7.4.14` | `output: 'static'` + `trailingSlash: 'always'` + `session: false`（不要な KV 自動作成を防止）。内部 Zod は Zod 4（`astro/zod`） | https://docs.astro.build/ |
+| **Cloudflare Adapter** | `@astrojs/cloudflare` `14.4.10` | `imageService: 'passthrough'`（R2事前最適化のため有料 IMAGES バインディング自動作成を回避）、`prerenderEnvironment: 'node'`（静的生成をNodeで完結させ、SSR/Server Islandsを `workerd` で実行） | https://docs.astro.build/en/guides/integrations-guide/cloudflare/ |
+| **MDX / Sitemap / Check** | `@astrojs/mdx` `8.1.6` / `@astrojs/sitemap` `3.7.7` / `@astrojs/check` `0.9.12` | `preview` / `local` 時は `sitemap` 出力を無効化。`@astrojs/check` 要件に合わせ `typescript` `^6.0.0` を選定 | https://docs.astro.build/ |
+| **Tailwind CSS** | `tailwindcss` `4.3.5` + `@tailwindcss/vite` `4.3.5` | `src/styles/tokens.css` を正本とし `global.css` の `@theme inline` から参照（二重定義なし） | https://tailwindcss.com/docs/installation/framework-guides/astro |
+| **Wrangler** | `wrangler` `4.171.0` | `wrangler.jsonc` に Workers Static Assets (`assets.binding: "ASSETS"`, `not_found_handling: "404-page"`) と `env.preview` を分離定義（Pages設定なし） | https://developers.cloudflare.com/workers/static-assets/ |
+| **開発・検証ツール** | `sharp` `0.35.6`, `tsx` `4.23.15`, `vitest` `5.1.2`, `@playwright/test` `1.65.2` | 単体テストは `vitest.config.ts` で `tests/unit/` 限定、E2E は `playwright.config.ts` でローカル `wrangler dev` に対して実行 | — |
+
+### 2.1 Phase 1-A 実動確認済みのビルド成果物・Entrypoint・Binding
+
+| 項目 | 実測値（`npm run build` 後） | 補足 |
+|---|---|---|
+| **静的アセット出力先** | `dist/client/`（`index.html`, `404.html`, `robots.txt`, `_headers`, `_astro/*`, 本番時 `sitemap-*.xml`） | 生成された `dist/server/wrangler.json` の `assets.directory` は `"../client"` |
+| **Workers サーバー出力 / Entrypoint** | `dist/server/entry.mjs`（ソース指定 `main: "@astrojs/cloudflare/entrypoints/server"`） | Vite/Rolldown により `no_bundle: true` で事前バンドル |
+| **リダイレクト設定** | `.wrangler/deploy/config.json` → `../../dist/server/wrangler.json` | `CLOUDFLARE_ENV=preview` 付きビルド時は `targetEnvironment: "preview"` / `name: "rand-media-preview"` へ解決され、`npx wrangler deploy` がそのまま preview Worker を配備 |
+| **確定バインディング** | `ASSETS`（Workers Static Assets）のみ有効。`kv_namespaces: []`、不要な `IMAGES` バインディングなし | D1 (`DB`)・R2 (`MEDIA_PRIVATE` / `MEDIA_PUBLIC`) は Phase 1-B 以降に人間承認のうえ追加 |
+| **環境変数注入の注意点** | `@astrojs/cloudflare` v14 は `wrangler.jsonc` の `vars` を `import.meta.env` へ注入する | 仮ドメインが本番/preview ビルドを上書きしないよう、`wrangler.jsonc` へ `PUBLIC_SITE_URL` を固定せず、CI/ビルド時環境変数＋`import.meta.env.SITE` から解決する構成を検証済み |
 
 ---
 
@@ -69,11 +79,13 @@ Phase 1-A の初期化時に、以下をベースに実機インストール・�
 ### 4.2 採用する CI/CD・承認ゲート設計（詳細: [decisions.md](decisions.md) ADR-003）
 
 - **共通品質ゲート（Reusable Workflow）**: PR / `main` / 手動デプロイ / 定時再ビルドのすべてで同一の品質ゲートを実行する（`npm ci` → `validate:content` → `check` → `test:unit` → `build` → 公開成果物混入検査）。
-- **ワークフロー構成（`.github/workflows/`）**:
-  - `ci.yml`: PR・ブランチ push 時に品質ゲート＋Playwright 検証＋（許可時）非公開 preview デプロイ。PR には本番トークンを渡さない。
-  - `deploy.yml`: `main` のレビュー済みコミット対象。`concurrency` で並行実行・巻き戻り防止。初回・重要変更時は `workflow_dispatch`（人間手動実行）による承認ゲートを活用。デプロイ後に公開 URL へ smoke test を実行。
-  - `scheduled-rebuild.yml`: 日次再ビルド `5 15 * * *`（UTC = 00:05 JST）。同一品質ゲートを通過した場合のみデプロイ。遅延・失敗前提とし、広告時刻・権利撤回保証には依存しない。
-  - `check-links.yml`: 週次リンク検査 `0 0 * * 1`（UTC = 月曜 09:00 JST）。外部 403/429・一時障害はリトライ／要確認分類し通知。
+- **ワークフロー構成（`.github/workflows/` — Phase 1-A 整備済み）**:
+  - `_quality-gate.yml`: 共通品質ゲート Reusable Workflow（`npm ci` → `npm run release`、シークレット非付与）。
+  - `ci.yml`: PR・非 `main` push 時に `_quality-gate.yml`＋Playwright E2E（ローカル `wrangler dev`）を実行。**本番シークレットを一切渡さない**。
+  - `deploy-preview.yml`: `workflow_dispatch` で `CLOUDFLARE_ENV=preview` ビルド→`CLOUDFLARE_API_TOKEN_PREVIEW` のみで非公開 preview 配備（GA4 常時無効）。
+  - `deploy.yml`: **本番デプロイ専用（`workflow_dispatch` のみ + `main` ブランチ検証 + `DEPLOY` 確認入力）**。`_quality-gate.yml` 通過後に `CLOUDFLARE_API_TOKEN_PROD` で配備し smoke test を実行。`concurrency: production-deploy` で巻き戻り防止。
+  - `scheduled-rebuild.yml`: 日次 `5 15 * * *`（00:05 JST）。リポジトリ変数 `ENABLE_SCHEDULED_DEPLOY == 'true'` 時のみ同一品質ゲート通過後に配備（本番公開前は安全に無効）。`deploy.yml` と同一 `concurrency` グループを共有。
+  - `check-links.yml`: 週次 `0 0 * * 1`（月曜 09:00 JST）。`npm run check:links` を実行（外部リンク検査は Phase 1-B で拡張）。
 - **GitHub プラン方針（2026-12-06 確定: GitHub Free 継続）**:
   - private repo でブランチ保護・Actions Environments が利用不可のため、①本番デプロイ（`deploy.yml`）は **`workflow_dispatch`（人間手動実行）専用**とし自動デプロイしない、②定時再ビルド（`scheduled-rebuild.yml`）は `ENABLE_SCHEDULED_DEPLOY == 'true'` 時のみ同一品質ゲート通過後に実行、③PR チェック用 `ci.yml` には本番トークン（`CLOUDFLARE_API_TOKEN_PROD`）を一切渡さない、④`AGENTS.md` で `main` 直接操作を厳禁とする。
 

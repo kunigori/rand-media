@@ -1,0 +1,40 @@
+{
+  "name": "rand-media",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "rand. — ランドセル専門WEBメディア (Astro + Cloudflare Workers Static Assets)",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check && tsc --noEmit",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "build": "astro build",
+    "verify:build": "tsx scripts/verify-build-output.ts",
+    "release": "npm run validate:content && npm run check && npm run test:unit && npm run build && npm run verify:build",
+    "preview": "wrangler dev --ip 127.0.0.1 --port 4321",
+    "check:links": "tsx scripts/check-links.ts"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.10",
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/sitemap": "3.7.7",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.14",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "sharp": "0.35.6",
+    "tsx": "4.23.15",
+    "typescript": "^6.0.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

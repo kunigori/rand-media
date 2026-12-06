@@ -30,17 +30,30 @@
 
 ---
 
-## 2. 人間が行う初期環境設定一覧（Phase 1-A〜1-F に向けて）
+## 2. 人間が行う初期環境設定一覧（Phase 1-A 確認・外部設定手順）
 
 外部アカウント操作・課金・認証・本番リソース作成はすべて**人間が明示的に実施**する（AI へ無制限トークンを渡さない）。
 
-| 領域 | 確認・設定項目 | プレースホルダ / 備考 |
+| 領域 | 確認・設定項目 | プレースホルダ / 状態 |
 |---|---|---|
-| **ローカル環境** | Node 24 LTS（提案: ADR-001）、Git 初期化、`gh auth login`、`npx wrangler login` | 現在はローカルに Node `v24.7.0` / Git あり（`.git` 未初期化） |
-| **GitHub** | Private リポジトリ作成（仮名: `rand-media`）、プラン確認（Free / Pro）、`main` ブランチ保護・required checks（Pro時）、Actions Environments (`preview`/`production`)・Secrets 設定 | `CLOUDFLARE_API_TOKEN`（最小権限で preview/prod 分離）、`CLOUDFLARE_ACCOUNT_ID` |
-| **Cloudflare** | Workers + Static Assets（**Pages 不作成**）、D1 DB（prod / preview 分離）、R2 バケット（`rand-media-private` / `rand-media-public` および preview 分離）、公開メディア用カスタムドメイン、本番カスタムドメイン、Cloudflare Access（preview 非公開化）、必要時 WAF | 仮ID: `<CF_ACCOUNT_ID>`, `<D1_PROD_ID>`, `<D1_PREVIEW_ID>` |
-| **計測・SEO** | GA4 プロパティ・測定 ID（本番のみ）、Google Search Console 所有権確認・サイトマップ登録、同意・外部送信規律の方針決定 | `<PUBLIC_GA4_MEASUREMENT_ID>` |
-| **事業・法務・運営** | `rand.` 商標調査・ドメイン取得、フォントライセンス記録（OFL 1.1確認済み）、運営者情報・問い合わせ/撤回窓口フォーム・口コミ外部フォーム準備、公式SNS開設、メーカー許諾取得 | `<PRODUCTION_DOMAIN>`, `<CONTACT_FORM_URL>`, `<REVIEW_FORM_URL>` |
+| **ローカル環境** | Node 24 LTS（確定）、ローカル Git 初期化済み（`user.email` をリモート push 前に設定すること）、`gh auth login`、`npx wrangler login` | Node `v24.7.0` / `npm ci` 確認済み。外部 CLI ログインは人間実施待ち |
+| **GitHub（Free 継続）** | Private リポジトリ作成（仮名: `rand-media`）、Actions Secrets (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN_PREVIEW`, `CLOUDFLARE_API_TOKEN_PROD`, 必要時 `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`)、Repository Variables (`PREVIEW_SITE_URL`, `PUBLIC_SITE_URL`, `PUBLIC_R2_BASE_URL`, `PUBLIC_GA4_MEASUREMENT_ID`, `ENABLE_SCHEDULED_DEPLOY=false`) | 未作成・未設定（人間承認後に設定） |
+| **Cloudflare** | Workers + Static Assets（**Pages 不作成**）、preview 用カスタムドメイン＋**Cloudflare Access（Zero Trust Free 50席内）で必ず認証保護**（`noindex` のみでは非公開にならない）、最小権限 API トークンを preview / prod 別発行、Phase 1-B 以降に D1 / R2 (`private` / `public`) を preview / prod 分離作成 | 未作成・未設定（仮ID: `<CF_ACCOUNT_ID>`, `<D1_PROD_ID>`, `<D1_PREVIEW_ID>`） |
+| **計測・SEO** | GA4 プロパティ・測定 ID（本番のみ）、Google Search Console 所有権確認・サイトマップ登録、同意・外部送信規律の方針決定 | `<PUBLIC_GA4_MEASUREMENT_ID>`（未設定） |
+| **事業・法務・運営** | `rand.` 商標調査・ドメイン取得、フォントライセンス記録（OFL 1.1 確認済み）、運営者情報・問い合わせ/撤回窓口フォーム・口コミ外部フォーム準備、公式SNS開設、メーカー許諾取得 | `<PRODUCTION_DOMAIN>`, `<CONTACT_FORM_URL>`, `<REVIEW_FORM_URL>`（未設定） |
+
+### 2.1 非公開 Preview 設定手順（人間実施）
+
+1. Cloudflare Zero Trust > Access > Applications で `Self-hosted` アプリを作成し、preview 用ドメイン（例: `preview.<PRODUCTION_DOMAIN>` または `rand-media-preview.<account>.workers.dev`）を対象にする。
+2. 許可ポリシーを運営者メールアドレス（One-Time PIN または IdP）のみに限定する（Free 50席上限を定期確認）。
+3. GitHub Actions から smoke test を行う場合のみ Service Token（`CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`）を発行し、Service Auth ポリシーを追加して GitHub Secrets へ登録する。
+4. Preview Worker（`rand-media-preview`）には**本番 D1・本番 R2・本番 GA4 を絶対に紐づけない**。
+
+### 2.2 Phase 1-A ロールバック手順（Workers Versions / Git コミット切戻し）
+
+1. **即時切戻し（Workers 側）**: 人間承認のうえ `npx wrangler deployments list` で直前正常バージョンを確認し、`npx wrangler rollback`（または対象バージョン指定）で切り戻す。
+2. **Git 側ロールバック**: 障害原因コミットを `git revert` する PR を作成し、`deploy.yml`（`workflow_dispatch` + `DEPLOY` 確認入力）から共通品質ゲート経由で再デプロイする。
+3. **不変原則**: Phase 1-B 以降に導入される `D1.delivery_blocks` による権利撤回・広告停止状態は、コードロールバックを行っても解除されない構成を維持する。
 
 ---
 

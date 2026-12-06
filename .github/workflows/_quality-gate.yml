@@ -1,0 +1,59 @@
+name: Quality Gate (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      site_env:
+        description: 'Build target environment (local | preview | production)'
+        required: true
+        type: string
+      site_url:
+        description: 'Canonical site URL for build'
+        required: false
+        type: string
+        default: 'https://example.invalid'
+      r2_base_url:
+        description: 'Public R2 base URL'
+        required: false
+        type: string
+        default: ''
+      ga4_measurement_id:
+        description: 'GA4 Measurement ID (production only)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Validate, Typecheck, Unit Test & Build (${{ inputs.site_env }})
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ENV: ${{ inputs.site_env == 'preview' && 'preview' || '' }}
+      PUBLIC_SITE_ENV: ${{ inputs.site_env }}
+      PUBLIC_SITE_URL: ${{ inputs.site_url }}
+      PUBLIC_R2_BASE_URL: ${{ inputs.r2_base_url }}
+      PUBLIC_GA4_MEASUREMENT_ID: ${{ inputs.site_env == 'production' && inputs.ga4_measurement_id || '' }}
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies (strict lockfile)
+        run: npm ci
+
+      - name: Run full release quality gate
+        run: npm run release
+
+      - name: Record verified commit SHA
+        run: |
+          echo "Verified commit SHA: ${GITHUB_SHA}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Target site_env: ${{ inputs.site_env }}" >> "${GITHUB_STEP_SUMMARY}"
