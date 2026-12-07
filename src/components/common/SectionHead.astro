@@ -1,0 +1,31 @@
+---
+export interface Props {
+  en: string;
+  ja: string;
+  moreHref?: string;
+  moreLabel?: string;
+  headingId?: string;
+  class?: string;
+}
+
+const { en, ja, moreHref, moreLabel = '一覧へ →', headingId, class: className = '' } = Astro.props;
+---
+
+<div class={`mb-4 flex items-end justify-between gap-4 ${className}`}>
+  <div>
+    <h2 id={headingId} class="type-section-en text-ink">
+      {en}
+    </h2>
+    <p class="mt-1 mb-0 text-xs leading-[1.4] text-ink/85">{ja}</p>
+  </div>
+  {
+    moreHref && (
+      <a
+        href={moreHref}
+        class="inline-flex min-h-11 shrink-0 items-end pb-1 text-xs font-bold text-ink underline underline-offset-4 hover:text-focus"
+      >
+        {moreLabel}
+      </a>
+    )
+  }
+</div>

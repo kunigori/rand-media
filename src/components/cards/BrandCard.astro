@@ -1,0 +1,49 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import Badge from '@/components/ui/Badge.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface BrandCardData {
+  brandId: string;
+  href: string;
+  name: string;
+  brandTypeLabel: string;
+  priceRangeText?: string | null;
+  storyExcerpt?: string | null;
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+}
+
+export interface Props {
+  brand: BrandCardData;
+}
+
+const { brand } = Astro.props;
+---
+
+<article class="border border-border bg-paper">
+  <a href={brand.href} class="group block text-ink no-underline">
+    <Photo
+      assetId={brand.assetId}
+      mediaRight={brand.mediaRight}
+      ratio="4:3"
+      sizes="(min-width: 1024px) 360px, 90vw"
+      alt={brand.name}
+      placeholderLabel={`${brand.name} 代表ビジュアル`}
+    />
+    <div class="p-4">
+      <Badge label={brand.brandTypeLabel} tone="brand" />
+      <h3 class="mt-2 mb-1 text-base leading-[1.5] font-bold text-ink group-hover:underline">
+        {brand.name}
+      </h3>
+      {brand.priceRangeText && (
+        <p class="m-0 text-xs font-bold text-ink">{brand.priceRangeText}</p>
+      )}
+      {brand.storyExcerpt && (
+        <p class="mt-2 mb-0 line-clamp-2 text-xs leading-[1.6] text-text-secondary">
+          {brand.storyExcerpt}
+        </p>
+      )}
+    </div>
+  </a>
+</article>

@@ -1,0 +1,391 @@
+---
+import SectionHead from '@/components/common/SectionHead.astro';
+import FeatureCard from '@/components/cards/FeatureCard.astro';
+import ArticleCard, { type ArticleCardData } from '@/components/cards/ArticleCard.astro';
+import SnapGallery from '@/components/cards/SnapGallery.astro';
+import type { SnapCardData } from '@/components/cards/SnapCard.astro';
+import ItemGrid from '@/components/cards/ItemGrid.astro';
+import type { ItemCardData } from '@/components/cards/ItemCard.astro';
+import BrandCard, { type BrandCardData } from '@/components/cards/BrandCard.astro';
+import EventCard, { type EventCardData } from '@/components/cards/EventCard.astro';
+import ReviewCard from '@/components/cards/ReviewCard.astro';
+import AdSlot, { type ActiveAdData } from '@/components/advertising/AdSlot.astro';
+import Button from '@/components/ui/Button.astro';
+import type { PublicReviewDTO } from '@/lib/d1';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface HeroFeatureData {
+  id: string;
+  href: string;
+  title: string;
+  subtitle: string;
+  issueLabel: string;
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  placeholderLabel?: string;
+  isPr?: boolean;
+  sponsorName?: string | null;
+}
+
+export interface Props {
+  seasonalTheme?: 'default' | 'spring-pink' | 'summer-green' | 'autumn-sand' | 'winter-blue';
+  currentAdmissionYear?: number;
+  heroFeatures: HeroFeatureData[];
+  newArticles: ArticleCardData[];
+  topPrimaryAd?: ActiveAdData | null;
+  snaps: SnapCardData[];
+  editorsPick: ArticleCardData[];
+  featuredItems: ItemCardData[];
+  featuredBrands: BrandCardData[];
+  events: EventCardData[];
+  reviews: PublicReviewDTO[];
+}
+
+const {
+  seasonalTheme = 'default',
+  currentAdmissionYear = 2028,
+  heroFeatures,
+  newArticles,
+  topPrimaryAd = null,
+  snaps,
+  editorsPick,
+  featuredItems,
+  featuredBrands,
+  events,
+  reviews,
+} = Astro.props;
+
+const seasonalSurfaceMap: Record<NonNullable<Props['seasonalTheme']>, string> = {
+  default: 'var(--color-feature)',
+  'spring-pink': 'var(--color-snap)',
+  'summer-green': 'var(--color-guide)',
+  'autumn-sand': 'var(--color-brand)',
+  'winter-blue': 'var(--color-event)',
+};
+
+const heroSurface = seasonalSurfaceMap[seasonalTheme];
+
+const findTiles = [
+  { label: 'カラー', icon: '◉', href: '/search/?filter=color' },
+  { label: '価格', icon: '¥', href: '/search/?filter=price' },
+  { label: 'ブランド', icon: '◈', href: '/brand/' },
+  { label: '展示会', icon: '▤', href: '/event/' },
+];
+---
+
+<!-- 1. HERO FEATURE (Fixed position #1: Large Feature, manual switchable 1-3 items) -->
+<section aria-label="大型特集" data-hero-carousel style={`background-color: ${heroSurface};`}>
+  <div class="mx-auto max-w-[1200px]">
+    {
+      heroFeatures.length > 0 ? (
+        <div>
+          {heroFeatures.slice(0, 3).map((feat, idx) => (
+            <div data-hero-slide={idx} hidden={idx !== 0}>
+              <FeatureCard
+                href={feat.href}
+                title={feat.title}
+                subtitle={feat.subtitle}
+                issueLabel={feat.issueLabel}
+                assetId={feat.assetId}
+                mediaRight={feat.mediaRight}
+                placeholderLabel={feat.placeholderLabel}
+                size="hero"
+                surfaceToken={heroSurface}
+                isPr={feat.isPr}
+                sponsorName={feat.sponsorName}
+                priority={idx === 0}
+              />
+            </div>
+          ))}
+
+          {heroFeatures.length > 1 && (
+            <div
+              class="flex items-center justify-between border-t border-ink/20 px-4 py-2 lg:px-8"
+              style={`background-color: ${heroSurface};`}
+            >
+              <div class="flex items-center gap-2" role="tablist" aria-label="特集スライド選択">
+                {heroFeatures.slice(0, 3).map((feat, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    data-hero-dot={idx}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    aria-label={`特集 ${idx + 1}: ${feat.title}`}
+                    class={`inline-flex h-11 min-w-11 items-center justify-center rounded-[2px] border border-ink px-2 font-display text-xs font-bold ${
+                      idx === 0 ? 'bg-ink text-paper' : 'bg-transparent text-ink'
+                    }`}
+                  >
+                    0{idx + 1}
+                  </button>
+                ))}
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-hero-prev
+                  aria-label="前の特集"
+                  class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ink bg-paper text-sm font-bold text-ink"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  data-hero-next
+                  aria-label="次の特集"
+                  class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ink bg-paper text-sm font-bold text-ink"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div class="px-4 py-10 lg:px-8 lg:py-16" style={`background-color: ${heroSurface};`}>
+          <p class="m-0 font-display text-xs font-bold tracking-[0.04em] uppercase">
+            FEATURE / {currentAdmissionYear}
+          </p>
+          <h1 class="mt-3 mb-2 text-[28px] leading-[1.3] font-bold lg:text-[44px]">
+            親子で見つける、6年間の相棒。
+          </h1>
+          <p class="m-0 text-sm text-ink/90">
+            公開特集の準備を進めています。ランドセル図鑑・展示会情報からご覧ください。
+          </p>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<!-- 2. FIND YOUR BAG. (Fixed position #2: Color, Price, Brand, Event + Weight/Details access) -->
+<section aria-labelledby="find-heading" class="py-10 lg:py-16">
+  <div class="rand-container">
+    <SectionHead
+      en="FIND YOUR BAG."
+      ja={`${currentAdmissionYear}年度ランドセルを探す`}
+      moreHref="/search/"
+      moreLabel="詳細条件で探す →"
+      headingId="find-heading"
+    />
+
+    <div class="grid grid-cols-4 gap-2 lg:gap-4">
+      {
+        findTiles.map((tile) => (
+          <a
+            href={tile.href}
+            class="flex min-h-[72px] flex-col items-center justify-center gap-1 border border-ink bg-paper p-2 text-center text-xs font-bold text-ink no-underline transition-colors duration-150 hover:bg-feature/50 lg:min-h-[96px] lg:text-sm"
+          >
+            <span class="text-xl leading-none font-normal" aria-hidden="true">
+              {tile.icon}
+            </span>
+            <span>{tile.label}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border border-border bg-cream px-3 py-2 text-xs">
+      <span class="text-text-secondary">重さ（軽量1,100g未満〜）・素材・タイプからも絞り込めます</span>
+      <a
+        href="/search/?filter=weight"
+        class="inline-flex min-h-11 items-center font-bold text-ink underline underline-offset-4 hover:text-focus"
+      >
+        重さ・素材から探す →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. NEW. (Fixed position #3: Latest Articles 2-col SP / 4-col PC) -->
+{
+  newArticles.length > 0 && (
+    <section aria-labelledby="new-heading" class="pb-8 lg:pb-12">
+      <div class="rand-container">
+        <SectionHead en="NEW." ja="新着記事" moreHref="/feature/" headingId="new-heading" />
+        <div class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+          {newArticles.map((art) => (
+            <ArticleCard article={art} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- 4. top_primary Ad Slot / Fixed-height House Editorial Fallback -->
+<div class="rand-container">
+  <AdSlot
+    slotName="top_primary"
+    activeAd={topPrimaryAd}
+    fallbackTitle={`${currentAdmissionYear}年度 ラン活スタートガイド`}
+    fallbackHref="/guide/"
+    fallbackDescription="いつから動く？展示会・カタログ請求・色選びの基本をまとめました。"
+  />
+</div>
+
+<!-- 5. RANDOSERU SNAP. (Dusty Pink surface) -->
+{
+  snaps.length > 0 && (
+    <section aria-labelledby="snap-heading" class="bg-snap py-12 lg:py-16">
+      <div class="rand-container">
+        <SectionHead en="RANDOSERU SNAP." ja="みんなのランドセル" moreHref="/voice/" headingId="snap-heading" />
+        <SnapGallery items={snaps} layout="grid" />
+        <div class="mt-6 text-center">
+          <Button variant="secondary" href="/voice/">
+            スナップ一覧を見る →
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- 6. EDITOR'S PICK. -->
+{
+  editorsPick.length > 0 && (
+    <section aria-labelledby="pick-heading" class="py-12 lg:py-16">
+      <div class="rand-container">
+        <SectionHead en="EDITOR'S PICK." ja="編集部おすすめ" headingId="pick-heading" />
+        <div class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+          {editorsPick.map((art) => (
+            <ArticleCard article={art} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- 7. ITEM. -->
+{
+  featuredItems.length > 0 && (
+    <section aria-labelledby="item-heading" class="border-t border-border py-12 lg:py-16">
+      <div class="rand-container">
+        <SectionHead
+          en="ITEM."
+          ja={`気になる${currentAdmissionYear}年度ランドセル`}
+          moreHref="/item/"
+          headingId="item-heading"
+        />
+        <ItemGrid items={featuredItems} />
+        <div class="mt-6 text-center">
+          <Button variant="secondary" href="/item/">
+            ランドセル図鑑を見る →
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- 8. BRAND. -->
+{
+  featuredBrands.length > 0 && (
+    <section aria-labelledby="brand-heading" class="bg-brand/45 py-12 lg:py-16">
+      <div class="rand-container">
+        <SectionHead en="BRAND." ja="ブランドから探す" moreHref="/brand/" headingId="brand-heading" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {featuredBrands.map((brand) => (
+            <BrandCard brand={brand} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- 9. EVENT. (Mist Blue surface) -->
+<section aria-labelledby="event-heading" class="bg-event py-12 lg:py-16">
+  <div class="rand-container">
+    <SectionHead en="EVENT." ja="展示会を探す" moreHref="/event/" headingId="event-heading" />
+    {
+      events.length > 0 ? (
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {events.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      ) : (
+        <p class="m-0 text-sm text-ink">
+          都道府県別・開催予定日別に全国の展示会情報を順次掲載します。
+        </p>
+      )
+    }
+    <div class="mt-6 text-center">
+      <Button variant="secondary" href="/event/">
+        開催情報を見る →
+      </Button>
+    </div>
+  </div>
+</section>
+
+<!-- 10. VOICE. (Lavender surface — real approved reviews or honest participation invite, NEVER fake data) -->
+<section aria-labelledby="voice-heading" class="bg-voice py-12 lg:py-16">
+  <div class="rand-container">
+    <SectionHead en="VOICE." ja="先輩ママ・パパの体験談" moreHref="/voice/" headingId="voice-heading" />
+    {
+      reviews.length > 0 ? (
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {reviews.map((rev) => (
+            <ReviewCard review={rev} />
+          ))}
+        </div>
+      ) : (
+        <div class="border border-ink bg-paper p-5">
+          <p class="m-0 text-sm font-bold text-ink">ラン活・入学後の体験談を募集中です</p>
+          <p class="mt-1.5 mb-0 text-xs leading-[1.7] text-text-secondary">
+            許諾をいただいた実体験のみを匿名化して掲載しています。あなたのランドセル選びの工夫を次の世代へ届けませんか。
+          </p>
+          <div class="mt-4">
+            <Button variant="secondary" href="/contact/">
+              アンケート・掲載について見る →
+            </Button>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<!-- 11. FOLLOW US. -->
+<section aria-labelledby="follow-heading" class="py-12 lg:py-16">
+  <div class="rand-container text-center">
+    <h2 id="follow-heading" class="type-section-en text-ink">FOLLOW US.</h2>
+    <p class="mt-1 mb-5 text-xs text-text-secondary">
+      展示会・新作発売・みんなのランドセル選びをSNSでお届けします
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <Button variant="secondary" href="/about/#sns">Instagram</Button>
+      <Button variant="secondary" href="/about/#sns">Threads</Button>
+      <Button variant="secondary" href="/about/#sns">LINE</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hero-carousel]').forEach((root) => {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-slide]'));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
+    if (slides.length <= 1) return;
+    let current = 0;
+
+    const show = (index: number) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.hidden = i !== current;
+      });
+      dots.forEach((d, i) => {
+        const active = i === current;
+        d.setAttribute('aria-selected', String(active));
+        d.classList.toggle('bg-ink', active);
+        d.classList.toggle('text-paper', active);
+        d.classList.toggle('bg-transparent', !active);
+        d.classList.toggle('text-ink', !active);
+      });
+    };
+
+    dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
+    root.querySelector('[data-hero-prev]')?.addEventListener('click', () => show(current - 1));
+    root.querySelector('[data-hero-next]')?.addEventListener('click', () => show(current + 1));
+  });
+</script>

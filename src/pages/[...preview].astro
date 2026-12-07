@@ -1,0 +1,505 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+import FeatureLayout from '@/layouts/FeatureLayout.astro';
+import SponsoredLayout from '@/layouts/SponsoredLayout.astro';
+import ProductLayout from '@/layouts/ProductLayout.astro';
+import HomeComposition from '@/components/editorial/HomeComposition.astro';
+import Button from '@/components/ui/Button.astro';
+import Link from '@/components/ui/Link.astro';
+import Badge from '@/components/ui/Badge.astro';
+import PRBadge from '@/components/ui/PRBadge.astro';
+import CTA from '@/components/ui/CTA.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import Photo from '@/components/common/Photo.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import ArticleCard from '@/components/cards/ArticleCard.astro';
+import CompactCard from '@/components/cards/CompactCard.astro';
+import ItemCard from '@/components/cards/ItemCard.astro';
+import ItemGrid from '@/components/cards/ItemGrid.astro';
+import BrandCard from '@/components/cards/BrandCard.astro';
+import EventCard from '@/components/cards/EventCard.astro';
+import ReviewCard from '@/components/cards/ReviewCard.astro';
+import AdSlot from '@/components/advertising/AdSlot.astro';
+import ChapterHeading from '@/components/editorial/ChapterHeading.astro';
+import FullBleedPhoto from '@/components/editorial/FullBleedPhoto.astro';
+import PhotoCollage from '@/components/editorial/PhotoCollage.astro';
+import InterviewQuote from '@/components/editorial/InterviewQuote.astro';
+import ProfileCard from '@/components/editorial/ProfileCard.astro';
+import FeatureCTA from '@/components/editorial/FeatureCTA.astro';
+import ComparisonTable from '@/components/mdx/ComparisonTable.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import { loadPreviewDesignFixtures } from '@/lib/preview-fixtures';
+import { shouldNoIndex } from '@/lib/env';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  // CRITICAL SECURITY: Completely exclude all /_preview/* pages from production builds!
+  if (!shouldNoIndex()) {
+    return [];
+  }
+  return [
+    { params: { preview: '_preview/design-system' } },
+    { params: { preview: '_preview/home' } },
+    { params: { preview: '_preview/article' } },
+    { params: { preview: '_preview/feature' } },
+    { params: { preview: '_preview/sponsored' } },
+    { params: { preview: '_preview/items' } },
+  ];
+}
+
+const slug = Astro.params.preview ?? '_preview/design-system';
+const fixtures = loadPreviewDesignFixtures();
+const classicCard =
+  fixtures.itemCards.find((i) => i.itemId === 'fixture-kobo-a-classic') ?? fixtures.itemCards[0]!;
+const previewNotice = '非公開デザイン検証用（テスト専用架空データ・本番ビルド除外対象）';
+
+const colorSwatches = [
+  { token: '--color-paper', hex: '#FFFFFF', label: 'Paper / 本文背景' },
+  { token: '--color-cream', hex: '#FAF8F3', label: 'Cream / 補助背景・フッター' },
+  { token: '--color-ink', hex: '#252521', label: 'Ink / 主文字・一次ボタン' },
+  { token: '--color-text-secondary', hex: '#66645F', label: 'Text Secondary / 補助文字' },
+  { token: '--color-border', hex: '#DEDAD2', label: 'Border / 罫線' },
+  { token: '--color-product', hex: '#F2F2EF', label: 'Product / 商品背景' },
+  { token: '--color-feature', hex: '#F5DA79', label: 'Butter Yellow / FEATURE（基調）' },
+  { token: '--color-snap', hex: '#EAB7C6', label: 'Dusty Pink / SNAP' },
+  { token: '--color-guide', hex: '#DDE7D3', label: 'Soft Green / GUIDE' },
+  { token: '--color-event', hex: '#B9CDE7', label: 'Mist Blue / EVENT' },
+  { token: '--color-voice', hex: '#D8CCE9', label: 'Lavender / VOICE' },
+  { token: '--color-brand', hex: '#E9DCC7', label: 'Sand / BRAND' },
+];
+---
+
+{
+  slug === '_preview/design-system' && (
+    <BaseLayout
+      title="Design System Preview (Private) | rand."
+      description="rand. Editorial Pop デザインシステム検証ページ（非公開・テストfixture）"
+      forceNoIndex={true}
+      footerNotice={previewNotice}
+    >
+      <div class="border-b border-ink bg-feature py-6">
+        <div class="rand-container">
+          <p class="m-0 font-display text-xs font-bold tracking-[0.06em] uppercase">
+            PRIVATE PREVIEW / DESIGN SYSTEM
+          </p>
+          <h1 class="type-h1 mt-2 text-ink">rand. Editorial Pop デザインシステム</h1>
+          <p class="mt-2 mb-4 text-xs leading-[1.7] text-ink/90">
+            承認済み正本（DESIGN_SYSTEM.md）およびプロトタイプHTML基準の全トークン・UI状態・コンポーネント・主要5画面プレビューです。本番ビルドでは除外されます。
+          </p>
+          <nav aria-label="主要5画面プレビュー切替" class="flex flex-wrap gap-2">
+            <Button variant="primary" href="/_preview/home/">1. トップ</Button>
+            <Button variant="secondary" href="/_preview/article/">2. 通常記事</Button>
+            <Button variant="secondary" href="/_preview/feature/">3. 大型特集</Button>
+            <Button variant="secondary" href="/_preview/sponsored/">4. タイアップPR</Button>
+            <Button variant="secondary" href="/_preview/items/">5. 商品一覧・詳細</Button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="rand-container space-y-14 py-10">
+        <!-- 1. Logo & Typography -->
+        <section aria-labelledby="ds-typo">
+          <SectionHead en="LOGO & TYPOGRAPHY." ja="ロゴ字組・文字スケール" headingId="ds-typo" />
+          <div class="grid grid-cols-1 gap-4 border border-border bg-cream p-5 md:grid-cols-2">
+            <div>
+              <p class="type-meta m-0">ヘッダーロゴ（Archivo 800 / 30px / -0.06em / #252521）</p>
+              <p class="rand-logo m-0 mt-2">rand.</p>
+            </div>
+            <div>
+              <p class="type-meta m-0">フッターロゴ比較（26px: 左 -0.06em / 右 0em プロトタイプ値）</p>
+              <div class="mt-2 flex items-center gap-8">
+                <span class="rand-logo-footer">rand.</span>
+                <span class="rand-logo-footer" style="letter-spacing: 0;">rand.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 space-y-3 border border-border p-5">
+            <p class="type-feature-display m-0">特集メインコピー（32-36 / 44-56px）</p>
+            <p class="type-section-en m-0">SECTION HEADING. (28 / 36px)</p>
+            <p class="type-h1 m-0">H1 見出し（26 / 36px・line-height 1.5）</p>
+            <p class="type-h2 m-0">H2 見出し（22 / 28px・line-height 1.5）</p>
+            <p class="type-h3 m-0">H3 見出し（18 / 22px・line-height 1.6）</p>
+            <p class="m-0 max-w-[720px] text-base leading-[1.9]">
+              本文テキスト（16px / line-height 1.9 / letter-spacing 0.025em）。本文中の
+              <Link href="/_preview/article/">リンクは色だけに依存せず下線を付与</Link>します。
+            </p>
+            <p class="type-price m-0">¥69,000</p>
+            <p class="type-caption m-0">キャプション・補足テキスト（12 / 13px・line-height 1.6）</p>
+          </div>
+        </section>
+
+        <!-- 2. Color Tokens -->
+        <section aria-labelledby="ds-colors">
+          <SectionHead en="COLOR PALETTE." ja="配色 A: Editorial Pop トークン" headingId="ds-colors" />
+          <div class="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
+            {colorSwatches.map((c) => (
+              <div class="border border-border bg-paper p-2.5">
+                <div
+                  class="h-14 w-full border border-border"
+                  style={`background-color: var(${c.token});`}
+                />
+                <p class="mt-2 mb-0 font-display text-xs font-bold text-ink">{c.hex}</p>
+                <p class="m-0 text-[11px] leading-snug text-text-secondary">{c.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 3. Buttons, Badges, CTA & 8 UI States -->
+        <section aria-labelledby="ds-ui">
+          <SectionHead en="UI & STATES." ja="ボタン・バッジ・PR表記・8種UI状態" headingId="ds-ui" />
+          <div class="flex flex-wrap items-center gap-3">
+            <Button variant="primary">一次ボタン (Default)</Button>
+            <Button variant="secondary">二次ボタン (Outline)</Button>
+            <Button variant="ghost">テキストボタン</Button>
+            <Button variant="primary" disabled>無効状態 (Disabled)</Button>
+            <Button variant="secondary" loading>読込中 (Loading)</Button>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-2">
+            <Badge label="FEATURE" tone="feature" />
+            <Badge label="GUIDE" tone="guide" />
+            <Badge label="SNAP" tone="snap" />
+            <Badge label="EVENT" tone="event" />
+            <Badge label="VOICE" tone="voice" />
+            <Badge label="BRAND" tone="brand" />
+            <PRBadge sponsorName="架空工房A（サンプル）" />
+            <PRBadge compact />
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <StateNotice kind="loading" title="読み込み中（Loading）" description="検索インデックスを準備しています。" />
+            <StateNotice
+              kind="empty"
+              title="該当する結果がありません（Empty）"
+              description="条件を広げて再検索してください。"
+              actionLabel="条件を解除"
+              actionHref="/_preview/items/"
+            />
+            <StateNotice
+              kind="error"
+              title="データの読み込みに失敗しました（Error）"
+              description="通信状況をご確認のうえ再試行してください。"
+              actionLabel="再読み込み"
+              actionHref="/_preview/design-system/"
+            />
+          </div>
+
+          <div class="mt-6 max-w-[420px] space-y-3">
+            <CTA brandId="fixture-kobo-a" type="official" href="https://example.invalid/kobo-a" />
+            <CTA brandId="fixture-kobo-a" type="catalog" href="https://example.invalid/kobo-a/catalog" />
+          </div>
+        </section>
+
+        <!-- 4. Cards & AdSlot -->
+        <section aria-labelledby="ds-cards">
+          <SectionHead en="CARDS & AD SLOTS." ja="各種カード・広告枠/fallback" headingId="ds-cards" />
+          <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+            {fixtures.newArticles.map((art) => (
+              <ArticleCard article={art} />
+            ))}
+          </div>
+
+          <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div class="border border-border p-4">
+              <p class="type-meta m-0 mb-2">CompactCard（関連記事・NEWS）</p>
+              <CompactCard article={fixtures.newArticles[0]!} />
+              <CompactCard article={fixtures.newArticles[2]!} />
+            </div>
+            <div>
+              <p class="type-meta m-0 mb-2">ItemCard (inline) & Missing Year State</p>
+              <ItemCard item={classicCard} variant="inline" />
+              <ItemCard item={{ ...classicCard, admissionYear: 2029, missingYearNotice: true }} variant="inline" />
+            </div>
+          </div>
+
+          <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {fixtures.brandCards.map((b) => (
+              <BrandCard brand={b} />
+            ))}
+          </div>
+
+          <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {fixtures.eventCards.map((e) => (
+              <EventCard event={e} />
+            ))}
+          </div>
+
+          <div class="mt-8 max-w-[600px]">
+            <ReviewCard review={fixtures.reviews[0]!} brandName="架空工房A" itemName="クラシックモデル" />
+          </div>
+
+          <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <AdSlot
+              slotName="top_primary"
+              activeAd={{
+                campaignId: 'fixture-camp-active',
+                placementId: 'fixture-ad-active',
+                sponsorBrandId: 'fixture-kobo-a',
+                sponsorName: '架空工房A（サンプル）',
+                title: '2028年度モデル カタログ請求受付中（純広告見本）',
+                targetUrl: 'https://example.invalid/kobo-a',
+                format: 'native',
+              }}
+            />
+            <AdSlot slotName="top_primary" activeAd={null} />
+          </div>
+        </section>
+      </div>
+    </BaseLayout>
+  )
+}
+
+{
+  slug === '_preview/home' && (
+    <BaseLayout
+      title="トップ画面プレビュー | rand."
+      description="トップ画面デザインプレビュー（テスト専用架空データ）"
+      currentPath="/"
+      topicsText="2028年度のラン活を始めよう！（デザイン検証用サンプル）"
+      topicsHref="/_preview/feature/"
+      forceNoIndex={true}
+      footerNotice={previewNotice}
+    >
+      <HomeComposition
+        seasonalTheme="default"
+        currentAdmissionYear={2028}
+        heroFeatures={fixtures.heroFeatures}
+        newArticles={fixtures.newArticles}
+        topPrimaryAd={{
+          campaignId: 'fixture-camp-active',
+          placementId: 'fixture-ad-active',
+          sponsorBrandId: 'fixture-kobo-a',
+          sponsorName: '架空工房A（サンプル）',
+          title: '2028年度 春展示会 予約受付中（純広告見本）',
+          targetUrl: 'https://example.invalid/kobo-a/campaign',
+          format: 'native',
+        }}
+        snaps={fixtures.snaps}
+        editorsPick={fixtures.newArticles.slice(0, 2)}
+        featuredItems={fixtures.itemCards}
+        featuredBrands={fixtures.brandCards}
+        events={fixtures.eventCards}
+        reviews={fixtures.reviews}
+      />
+    </BaseLayout>
+  )
+}
+
+{
+  slug === '_preview/article' && (
+    <ArticleLayout
+      articleId="fixture-guide-choosing"
+      title="ランドセル選び、何から始める？親子で確認したい3つのこと。"
+      description="小学校生活のはじまりをもっと楽しみに。親子で確認したいポイントを紹介します（デザイン検証用）。"
+      category="guide"
+      publishedDate="2026.12.03"
+      updatedDate="2026.12.04"
+      authorName="rand.編集部"
+      verifiedDate="2026.12.03"
+      sourceLabel="架空公式カタログ（テスト専用）"
+      lead="小学校生活のはじまりを、もっと楽しみに。カタログ請求や展示会の前に親子で確認しておきたい3つのポイントをまとめました。"
+      breadcrumbs={[
+        { label: 'TOP', href: '/_preview/home/' },
+        { label: '選び方', href: '/_preview/article/' },
+        { label: 'ランドセル選びの基本' },
+      ]}
+      headings={[
+        { id: 'sec-1', label: '好きな色から探してみる' },
+        { id: 'sec-2', label: '背負い心地と重さを確認する' },
+        { id: 'sec-3', label: '展示会で実物をチェックする' },
+      ]}
+      showMidAd={true}
+      relatedArticles={fixtures.newArticles}
+      forceNoIndex={true}
+      footerNotice={previewNotice}
+    >
+      <h2 id="sec-1">01. 好きな色から探してみる</h2>
+      <Photo ratio="4:3" alt="使用シーンの写真" placeholderLabel="使用シーンの写真 4:3" />
+      <p class="type-caption mt-2 mb-6">写真キャプション・提供元クレジット（サンプル）</p>
+      <p>
+        お子さんが好きな色を聞きながら、6年間使い続けられる候補を一緒に見つけてみましょう。定番のブラック・キャメルからくすみカラーまで、年々選択肢が広がっています。
+      </p>
+      <ItemCard item={classicCard} variant="inline" />
+
+      <h2 id="sec-2">02. 背負い心地と重さを確認する</h2>
+      <p>
+        カタログ上の重量（グラム数）だけでなく、肩ベルトの立ち上がりや背あてのクッションによって体感重量は大きく変わります。
+      </p>
+
+      <h2 id="sec-3">03. 展示会で実物をチェックする</h2>
+      <p>
+        春〜夏にかけて全国各地でメーカー展示会が開催されます。予約が必要な会場も多いため、早めに日程を確認しておくと安心です。
+      </p>
+    </ArticleLayout>
+  )
+}
+
+{
+  slug === '_preview/feature' && (
+    <FeatureLayout
+      articleId="fixture-feature-spring"
+      title="好きな色と、はじめての春。"
+      description="親子のランドセル選びを、写真とストーリーで紹介する大型特集の見本です。"
+      eyebrow="SPECIAL FEATURE / 01"
+      lead="親子のランドセル選びを、写真とリアルな暮らしの視点で紹介する構成サンプルです（実取材ではありません）。"
+      palette="soft-green"
+      breadcrumbs={[
+        { label: 'TOP', href: '/_preview/home/' },
+        { label: '特集', href: '/_preview/feature/' },
+        { label: '好きな色と、はじめての春。' },
+      ]}
+      headings={[
+        { id: 'ch-01', number: '01', label: '親子のストーリー' },
+        { id: 'ch-02', number: '02', label: '色で選ぶランドセル' },
+      ]}
+      authorName="rand.編集部"
+      publishedDate="2026.12.03"
+      verifiedDate="2026.12.03"
+      relatedArticles={fixtures.newArticles}
+      forceNoIndex={true}
+      footerNotice={previewNotice}
+    >
+      <ChapterHeading id="ch-01" chapterNumber="01" enLabel="FAMILY STORY" title="親子のストーリー" />
+      <FullBleedPhoto ratio="3:4" caption="縦位置の親子写真（構成サンプル）" placeholderLabel="縦位置の親子写真 3:4" />
+      <p>
+        取材・許諾済み写真に基づくストーリー本文を掲載する大型特集レイアウトの見本です。SPでは余白と写真サイズで誌面リズムを作り、PCでは720px中央配置で読みやすさを保ちます。
+      </p>
+      <InterviewQuote
+        quote="自分で選んだ色だから、毎朝玄関でランドセルを背負うのが楽しみになりました。（構成サンプル）"
+        speaker="2028年入学予定・保護者"
+        note="※デザイン構成見本"
+      />
+      <PhotoCollage
+        photos={[
+          { placeholderLabel: 'ディテール写真 1:1' },
+          { placeholderLabel: '通学コーデ 1:1' },
+        ]}
+        caption="ディテールと通学コーデの2枚組コラージュ"
+      />
+      <ChapterHeading id="ch-02" chapterNumber="02" enLabel="COLOR SELECTION" title="色で選ぶランドセル" />
+      <ItemCard item={classicCard} variant="inline" />
+      <ProfileCard
+        name="rand.編集部"
+        role="編集・取材"
+        bio="一次情報と許諾済み取材をもとにランドセル選びを案内します。"
+      />
+      <FeatureCTA
+        title="2028年度のランドセルを色・重さから探す"
+        description="全モデルを同じ基準で比較できます。"
+        buttonLabel="ランドセル図鑑へ →"
+        href="/_preview/items/"
+      />
+    </FeatureLayout>
+  )
+}
+
+{
+  slug === '_preview/sponsored' && (
+    <SponsoredLayout
+      articleId="fixture-pr-kobo-a"
+      title="6年間を、もっと自分らしく。"
+      description="架空工房Aと考える、ランドセル選びのタイアップ構成見本です。"
+      templateType="BRAND STORY"
+      sponsorBrandId="fixture-kobo-a"
+      sponsorName="架空工房A（テスト専用）"
+      campaignId="fixture-camp-active"
+      lead="架空工房Aと考える、素材と背負い心地。実際の取材・検証は未実施のタイアップ見本です。"
+      palette="sand"
+      breadcrumbs={[
+        { label: 'TOP', href: '/_preview/home/' },
+        { label: '特集', href: '/_preview/feature/' },
+        { label: 'PR' },
+      ]}
+      headings={[
+        { id: 'pr-01', label: 'ブランドのものづくり' },
+        { id: 'pr-02', label: '今回紹介する2028年度モデル' },
+      ]}
+      officialUrl="https://example.invalid/kobo-a"
+      catalogUrl="https://example.invalid/kobo-a/catalog"
+      publishedDate="2026.12.03"
+      verifiedDate="2026.12.03"
+      creditText="撮影・編集：rand.編集部（タイアップ構成サンプル）"
+      relatedArticles={fixtures.newArticles}
+      forceNoIndex={true}
+      footerNotice={previewNotice}
+    >
+      <h2 id="pr-01">01. ものづくりの考え方</h2>
+      <Photo ratio="4:3" alt="工房・素材の写真" placeholderLabel="工房・素材の写真 4:3" />
+      <p class="mt-4">
+        メーカー取材に基づいたストーリーを掲載します。PR表記はファーストビュー最上部に明示し、別メーカーの広告枠は表示しません。
+      </p>
+
+      <h2 id="pr-02">02. 今回紹介するランドセル</h2>
+      <ItemCard item={classicCard} variant="inline" />
+      <ComparisonTable
+        caption="紹介モデル仕様一覧（サンプル）"
+        year={2028}
+        columns={['クラシックモデル', 'エアーモデル']}
+        rows={[
+          { label: '税込価格', values: ['¥69,000', '¥62,000'] },
+          { label: '重量', values: ['約1,290g', null] },
+          { label: '主素材', values: ['牛革', '人工皮革'] },
+        ]}
+      />
+    </SponsoredLayout>
+  )
+}
+
+{
+  slug === '_preview/items' && (
+    <ProductLayout
+      itemId="fixture-kobo-a-classic"
+      brandId="fixture-kobo-a"
+      brandName="架空工房A（テスト専用）"
+      brandHref="/_preview/design-system/"
+      name="クラシックモデル（架空）"
+      description="商品一覧および商品詳細レイアウトのデザインプレビューです。"
+      selectedYear={2028}
+      availableYears={[2028, 2027]}
+      canonicalPath="/_preview/items/"
+      priceTaxIn={69000}
+      weightGram={1290}
+      material="牛革"
+      statusLabel="販売中"
+      bagPreviewColor="#a77553"
+      swatches={classicCard.swatches ?? []}
+      officialUrl="https://example.invalid/kobo-a/2028/classic"
+      catalogUrl="https://example.invalid/kobo-a/catalog"
+      specs={[
+        { label: '対象年度', value: '2028年度入学モデル' },
+        { label: '税込価格', value: '¥69,000（限定ブラック ¥74,000 / 先行予定グリーン 未公表）' },
+        { label: '重量', value: '約1,290g' },
+        { label: '主素材', value: '牛革' },
+        { label: '内寸（幅×高×マチ）', value: '235 × 310 × 120 mm' },
+        { label: '保証', value: '6年間修理保証（テスト用架空データ）' },
+      ]}
+      verifiedDate="2026.12.01"
+      sourceLabel="架空公式カタログ 2028"
+      breadcrumbs={[
+        { label: 'TOP', href: '/_preview/home/' },
+        { label: 'ランドセル図鑑', href: '/_preview/items/' },
+        { label: 'クラシックモデル' },
+      ]}
+      reviews={fixtures.reviews}
+      events={fixtures.eventCards.slice(0, 2)}
+      forceNoIndex={true}
+      footerNotice={previewNotice}
+    >
+      <section aria-labelledby="preview-list-heading" class="mt-4 border-t border-border pt-6">
+        <Breadcrumb items={[{ label: 'TOP', href: '/_preview/home/' }, { label: 'ランドセル図鑑（一覧UI見本）' }]} />
+        <SectionHead en="RANDOSERU." ja="ランドセル図鑑（一覧プレビュー）" headingId="preview-list-heading" />
+        <div class="mb-4 flex flex-wrap gap-2">
+          <Button variant="secondary">2028年度 ▾</Button>
+          <Button variant="secondary">色・価格・重さ ▾</Button>
+          <Button variant="secondary">並び替え ▾</Button>
+        </div>
+        <p class="type-meta mb-4">{fixtures.itemCards.length}件（サンプル・未公表値含む）</p>
+        <ItemGrid items={fixtures.itemCards} emptyResetHref="/_preview/items/" />
+      </section>
+    </ProductLayout>
+  )
+}

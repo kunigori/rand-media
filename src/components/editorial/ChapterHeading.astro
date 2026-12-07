@@ -1,0 +1,27 @@
+---
+export interface Props {
+  id: string;
+  chapterNumber: string;
+  enLabel?: string;
+  title: string;
+}
+
+const { id, chapterNumber, enLabel, title } = Astro.props;
+---
+
+<header
+  id={id}
+  class="mt-12 mb-5 scroll-mt-28 border-t-2 border-ink pt-4"
+>
+  <div class="flex items-baseline gap-2.5">
+    <span class="font-display text-2xl leading-none font-extrabold tracking-[-0.025em] text-ink">
+      {chapterNumber}
+    </span>
+    {enLabel && (
+      <span class="font-display text-xs font-bold tracking-[0.06em] uppercase text-text-secondary">
+        {enLabel}
+      </span>
+    )}
+  </div>
+  <h2 class="type-h2 mt-1.5 text-ink">{title}</h2>
+</header>

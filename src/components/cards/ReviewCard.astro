@@ -1,0 +1,59 @@
+---
+import type { PublicReviewDTO } from '@/lib/d1';
+
+export interface Props {
+  review: PublicReviewDTO;
+  brandName?: string;
+  itemName?: string;
+}
+
+const { review, brandName, itemName } = Astro.props;
+---
+
+<article class="border border-border bg-paper p-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
+    <span>{review.reviewer_attribute}</span>
+    <span>
+      {review.admission_year}年入学 / {review.model_year}年度モデル
+    </span>
+  </div>
+
+  {(brandName || itemName) && (
+    <p class="mt-1.5 mb-0 text-sm font-bold text-ink">
+      {[brandName, itemName].filter(Boolean).join(' — ')}
+    </p>
+  )}
+
+  {review.rating_overall !== null && (
+    <p class="mt-1 mb-0 text-xs font-bold text-ink" aria-label={`総合評価 5段階中${review.rating_overall}`}>
+      評価：{review.rating_overall} / 5
+    </p>
+  )}
+
+  <dl class="mt-3 mb-0 space-y-2 text-xs leading-[1.7] text-ink">
+    {review.deciding_factor && (
+      <div>
+        <dt class="font-bold text-text-secondary">決め手</dt>
+        <dd class="m-0">{review.deciding_factor}</dd>
+      </div>
+    )}
+    {review.pros && (
+      <div>
+        <dt class="font-bold text-text-secondary">良かった点</dt>
+        <dd class="m-0">{review.pros}</dd>
+      </div>
+    )}
+    {review.cons && (
+      <div>
+        <dt class="font-bold text-text-secondary">気になった点</dt>
+        <dd class="m-0">{review.cons}</dd>
+      </div>
+    )}
+  </dl>
+
+  {review.is_incentivized && (
+    <p class="mt-3 mb-0 border-t border-border pt-2 text-[11px] text-text-secondary">
+      ※ 本体験談は謝礼・モニター企画による回答を含みます。
+    </p>
+  )}
+</article>

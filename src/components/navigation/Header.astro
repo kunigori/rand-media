@@ -1,0 +1,214 @@
+---
+export interface NavLinkItem {
+  label: string;
+  href: string;
+}
+
+export interface Props {
+  navItems: NavLinkItem[];
+  footerItems?: NavLinkItem[];
+  currentPath?: string;
+}
+
+const { navItems, footerItems = [], currentPath = '/' } = Astro.props;
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 border-b border-border bg-paper transition-transform duration-200"
+  data-site-header
+>
+  <div class="rand-container flex h-[60px] items-center justify-between">
+    <button
+      type="button"
+      id="header-search-open"
+      class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border-0 bg-transparent text-ink hover:bg-cream"
+      aria-label="ランドセル・記事を検索"
+      aria-controls="header-search-panel"
+      aria-expanded="false"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+    </button>
+
+    <a href="/" class="rand-logo" aria-label="rand. トップページ">
+      rand.
+    </a>
+
+    <button
+      type="button"
+      id="header-menu-open"
+      class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border-0 bg-transparent text-ink hover:bg-cream"
+      aria-label="メニューを開く"
+      aria-controls="header-menu-drawer"
+      aria-expanded="false"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Quick Search Panel -->
+  <div
+    id="header-search-panel"
+    class="border-t border-border bg-cream px-4 py-4"
+    hidden
+    role="region"
+    aria-label="サイト内検索パネル"
+  >
+    <div class="rand-container px-0">
+      <form action="/search/" method="get" class="flex flex-wrap items-center gap-2">
+        <label for="header-search-input" class="sr-only">キーワードで探す</label>
+        <input
+          id="header-search-input"
+          name="q"
+          type="search"
+          placeholder="色・ブランド・モデル名で探す"
+          class="min-h-11 flex-1 rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink"
+        />
+        <button
+          type="submit"
+          class="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-ink bg-ink px-4 text-sm font-bold text-paper"
+        >
+          探す
+        </button>
+        <button
+          type="button"
+          id="header-search-close"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ink bg-paper text-sm font-bold text-ink"
+          aria-label="検索パネルを閉じる"
+        >
+          ✕
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide Menu Drawer -->
+  <div
+    id="header-menu-drawer"
+    class="fixed inset-0 z-50 bg-ink/40"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-label="サイトメニュー"
+  >
+    <div class="ml-auto flex h-full w-full max-w-[340px] flex-col bg-paper p-4">
+      <div class="flex h-[52px] items-center justify-between border-b border-border pb-2">
+        <span class="rand-logo-footer">rand.</span>
+        <button
+          type="button"
+          id="header-menu-close"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ink bg-paper text-sm font-bold text-ink"
+          aria-label="メニューを閉じる"
+        >
+          ✕
+        </button>
+      </div>
+
+      <nav aria-label="メインメニュー" class="mt-4 flex-1 overflow-y-auto">
+        <ul class="m-0 list-none divide-y divide-border p-0">
+          {
+            navItems.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={currentPath === item.href ? 'page' : undefined}
+                  class="flex min-h-12 items-center justify-between text-sm font-bold text-ink no-underline hover:bg-cream px-2"
+                >
+                  <span>{item.label}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        {
+          footerItems.length > 0 && (
+            <ul class="mt-6 list-none space-y-1 border-t border-border p-0 pt-4">
+              {footerItems.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="flex min-h-11 items-center px-2 text-xs text-text-secondary no-underline hover:text-ink hover:underline"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menuOpenBtn = document.getElementById('header-menu-open');
+  const menuCloseBtn = document.getElementById('header-menu-close');
+  const menuDrawer = document.getElementById('header-menu-drawer');
+  const searchOpenBtn = document.getElementById('header-search-open');
+  const searchCloseBtn = document.getElementById('header-search-close');
+  const searchPanel = document.getElementById('header-search-panel');
+  const searchInput = document.getElementById('header-search-input');
+
+  let savedScrollY = 0;
+
+  function openMenu() {
+    if (!menuDrawer || !menuOpenBtn) return;
+    closeSearch(false);
+    savedScrollY = window.scrollY;
+    menuDrawer.hidden = false;
+    menuOpenBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    menuCloseBtn?.focus();
+  }
+
+  function closeMenu(restoreFocus = true) {
+    if (!menuDrawer || menuDrawer.hidden) return;
+    menuDrawer.hidden = true;
+    menuOpenBtn?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    window.scrollTo(0, savedScrollY);
+    if (restoreFocus) menuOpenBtn?.focus();
+  }
+
+  function openSearch() {
+    if (!searchPanel || !searchOpenBtn) return;
+    closeMenu(false);
+    const willOpen = searchPanel.hidden;
+    searchPanel.hidden = !willOpen;
+    searchOpenBtn.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      searchInput?.focus();
+    }
+  }
+
+  function closeSearch(restoreFocus = true) {
+    if (!searchPanel || searchPanel.hidden) return;
+    searchPanel.hidden = true;
+    searchOpenBtn?.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) searchOpenBtn?.focus();
+  }
+
+  menuOpenBtn?.addEventListener('click', openMenu);
+  menuCloseBtn?.addEventListener('click', () => closeMenu(true));
+  menuDrawer?.addEventListener('click', (e) => {
+    if (e.target === menuDrawer) closeMenu(true);
+  });
+
+  searchOpenBtn?.addEventListener('click', openSearch);
+  searchCloseBtn?.addEventListener('click', () => closeSearch(true));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (menuDrawer && !menuDrawer.hidden) closeMenu(true);
+      if (searchPanel && !searchPanel.hidden) closeSearch(true);
+    }
+  });
+</script>

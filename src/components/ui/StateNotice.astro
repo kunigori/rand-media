@@ -1,0 +1,47 @@
+---
+import Button from './Button.astro';
+
+export interface Props {
+  kind: 'loading' | 'error' | 'empty';
+  title: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  class?: string;
+}
+
+const { kind, title, description, actionLabel, actionHref, class: className = '' } = Astro.props;
+
+const styles: Record<Props['kind'], string> = {
+  loading: 'border-border bg-cream text-ink',
+  error: 'border-error bg-error-bg text-error',
+  empty: 'border-border bg-cream text-ink',
+};
+---
+
+<div
+  role={kind === 'error' ? 'alert' : 'status'}
+  aria-live={kind === 'error' ? 'assertive' : 'polite'}
+  data-ui-state={kind}
+  class={`rounded-[4px] border p-6 text-center ${styles[kind]} ${className}`}
+>
+  {
+    kind === 'loading' && (
+      <div
+        class="mx-auto mb-3 h-5 w-5 animate-spin rounded-full border-2 border-ink border-t-transparent"
+        aria-hidden="true"
+      />
+    )
+  }
+  <p class="m-0 text-sm font-bold">{title}</p>
+  {description && <p class="mt-2 mb-0 text-xs text-text-secondary">{description}</p>}
+  {
+    actionLabel && actionHref && (
+      <div class="mt-4">
+        <Button variant="secondary" href={actionHref}>
+          {actionLabel}
+        </Button>
+      </div>
+    )
+  }
+</div>

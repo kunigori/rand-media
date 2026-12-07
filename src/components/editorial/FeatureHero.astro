@@ -1,0 +1,68 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export type FeaturePalette =
+  | 'butter-yellow'
+  | 'dusty-pink'
+  | 'soft-green'
+  | 'mist-blue'
+  | 'lavender'
+  | 'sand';
+
+export interface Props {
+  palette?: FeaturePalette;
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  placeholderLabel?: string;
+}
+
+const {
+  palette = 'soft-green',
+  eyebrow,
+  title,
+  lead,
+  assetId = null,
+  mediaRight = null,
+  placeholderLabel = '特集表紙 4:5',
+} = Astro.props;
+
+const paletteVarMap: Record<FeaturePalette, string> = {
+  'butter-yellow': 'var(--color-feature)',
+  'dusty-pink': 'var(--color-snap)',
+  'soft-green': 'var(--color-guide)',
+  'mist-blue': 'var(--color-event)',
+  lavender: 'var(--color-voice)',
+  sand: 'var(--color-brand)',
+};
+---
+
+<section
+  class="py-6 lg:py-16"
+  style={`background-color: ${paletteVarMap[palette]};`}
+  data-feature-palette={palette}
+>
+  <div class="rand-container lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
+    <div class="lg:col-span-6">
+      <p class="m-0 mb-3 font-display text-base leading-tight font-extrabold tracking-[0.05em] uppercase text-ink">
+        {eyebrow}
+      </p>
+      <Photo
+        assetId={assetId}
+        mediaRight={mediaRight}
+        ratio="4:5"
+        sizes="(min-width: 1024px) 540px, 100vw"
+        alt={title}
+        placeholderLabel={placeholderLabel}
+        priority={true}
+      />
+    </div>
+    <div class="mt-4 lg:col-span-6 lg:mt-0">
+      <h1 class="type-feature-display m-0 text-ink">{title}</h1>
+      {lead && <p class="mt-4 mb-0 text-sm leading-[1.8] text-ink/90 lg:text-base">{lead}</p>}
+    </div>
+  </div>
+</section>

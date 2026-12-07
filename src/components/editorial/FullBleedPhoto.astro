@@ -1,0 +1,34 @@
+---
+import Photo, { type PhotoRatio } from '@/components/common/Photo.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface Props {
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  ratio?: PhotoRatio;
+  caption?: string;
+  placeholderLabel?: string;
+}
+
+const {
+  assetId = null,
+  mediaRight = null,
+  ratio = '16:9',
+  caption,
+  placeholderLabel = 'フルブリード写真',
+} = Astro.props;
+---
+
+<figure class="my-8 -mx-4 lg:mx-0">
+  <Photo
+    assetId={assetId}
+    mediaRight={mediaRight}
+    ratio={ratio}
+    sizes="(min-width: 1024px) 1000px, 100vw"
+    alt={caption ?? ''}
+    placeholderLabel={placeholderLabel}
+  />
+  {caption && (
+    <figcaption class="type-caption mt-2 px-4 lg:px-0">{caption}</figcaption>
+  )}
+</figure>

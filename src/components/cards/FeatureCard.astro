@@ -1,0 +1,84 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import PRBadge from '@/components/ui/PRBadge.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface Props {
+  href: string;
+  title: string;
+  subtitle?: string;
+  issueLabel?: string;
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  placeholderLabel?: string;
+  size?: 'hero' | 'standard';
+  surfaceToken?: string;
+  isPr?: boolean;
+  sponsorName?: string | null;
+  priority?: boolean;
+}
+
+const {
+  href,
+  title,
+  subtitle,
+  issueLabel = 'FEATURE / 2028',
+  assetId = null,
+  mediaRight = null,
+  placeholderLabel = '特集ビジュアル 4:5',
+  size = 'hero',
+  surfaceToken = 'var(--color-feature)',
+  isPr = false,
+  sponsorName = null,
+  priority = size === 'hero',
+} = Astro.props;
+---
+
+<article
+  class="relative"
+  style={`background-color: ${surfaceToken}; --surface-highlight: ${surfaceToken};`}
+>
+  <a
+    href={href}
+    class="group block text-ink no-underline"
+  >
+    <div class={size === 'hero' ? 'px-4 pt-3.5 pb-5 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-8' : 'p-4'}>
+      <div class={size === 'hero' ? 'lg:col-span-6' : ''}>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-display text-xs font-bold tracking-[0.04em] uppercase">
+            {issueLabel}
+          </span>
+          {isPr && <PRBadge sponsorName={sponsorName} compact />}
+        </div>
+        <Photo
+          assetId={assetId}
+          mediaRight={mediaRight}
+          ratio={size === 'hero' ? '4:5' : '4:3'}
+          sizes={size === 'hero' ? '(min-width: 1024px) 560px, 100vw' : '(min-width: 1024px) 380px, 100vw'}
+          alt={title}
+          placeholderLabel={placeholderLabel}
+          priority={priority}
+        />
+      </div>
+
+      <div class={size === 'hero' ? 'lg:col-span-6' : 'mt-3'}>
+        <h3
+          class={
+            size === 'hero'
+              ? 'relative -mt-3 mb-3 text-[28px] leading-[1.28] font-bold tracking-[0.02em] lg:mt-0 lg:text-[40px]'
+              : 'm-0 text-[19px] leading-[1.5] font-bold lg:text-[22px]'
+          }
+        >
+          <span class={size === 'hero' ? 'hero-highlight group-hover:underline' : 'group-hover:underline'}>
+            {title}
+          </span>
+        </h3>
+        {subtitle && (
+          <p class="mt-2 mb-0 text-[13px] leading-[1.7] text-ink/90 lg:text-sm">
+            {subtitle} <span aria-hidden="true">→</span>
+          </p>
+        )}
+      </div>
+    </div>
+  </a>
+</article>

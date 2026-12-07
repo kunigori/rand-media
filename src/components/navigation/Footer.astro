@@ -1,0 +1,44 @@
+---
+import type { NavLinkItem } from './Header.astro';
+
+export interface Props {
+  tagline?: string;
+  links: NavLinkItem[];
+  notice?: string | null;
+}
+
+const {
+  tagline = '親子で見つける、6年間の相棒。',
+  links,
+  notice = null,
+} = Astro.props;
+---
+
+<footer class="border-t border-border bg-cream py-8 text-xs text-text-secondary">
+  <div class="rand-container">
+    <a href="/" class="rand-logo-footer" aria-label="rand. トップページ">
+      rand.
+    </a>
+    <p class="mt-2 mb-0 text-xs text-ink">{tagline}</p>
+
+    <nav aria-label="フッターナビゲーション" class="mt-5">
+      <ul class="m-0 flex flex-wrap gap-x-5 gap-y-2 list-none p-0">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="inline-flex min-h-11 items-center text-xs text-text-secondary no-underline hover:text-ink hover:underline"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {notice && <p class="mt-4 mb-0 text-[11px] text-text-secondary">{notice}</p>}
+    <p class="mt-4 mb-0 font-display text-[11px] text-text-secondary">© rand.</p>
+  </div>
+</footer>

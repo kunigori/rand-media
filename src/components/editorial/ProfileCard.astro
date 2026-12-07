@@ -1,0 +1,20 @@
+---
+export interface Props {
+  name: string;
+  role: string;
+  bio?: string;
+}
+
+const { name, role, bio } = Astro.props;
+---
+
+<aside class="my-8 border border-border bg-cream p-4">
+  <p class="m-0 font-display text-[11px] font-bold tracking-[0.04em] uppercase text-text-secondary">
+    PROFILE
+  </p>
+  <p class="mt-1 mb-0 text-sm font-bold text-ink">
+    {name}
+    <span class="ml-2 text-xs font-normal text-text-secondary">{role}</span>
+  </p>
+  {bio && <p class="mt-2 mb-0 text-xs leading-[1.7] text-text-secondary">{bio}</p>}
+</aside>

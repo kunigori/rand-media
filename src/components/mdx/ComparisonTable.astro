@@ -1,0 +1,45 @@
+---
+export interface ComparisonRow {
+  label: string;
+  values: Array<string | null>;
+}
+
+export interface Props {
+  caption: string;
+  year: number;
+  columns: string[];
+  rows: ComparisonRow[];
+}
+
+const { caption, year, columns, rows } = Astro.props;
+---
+
+<div class="my-6 overflow-x-auto border border-border" tabindex="0" role="region" aria-label={caption}>
+  <table class="w-full min-w-[480px] border-collapse text-left text-xs lg:text-sm">
+    <caption class="border-b border-border bg-cream px-3 py-2 text-left text-xs font-bold text-ink">
+      {caption}（対象：{year}年度モデル）
+    </caption>
+    <thead>
+      <tr class="border-b border-ink bg-cream">
+        <th scope="col" class="px-3 py-2.5 font-bold text-ink">項目</th>
+        {columns.map((col) => (
+          <th scope="col" class="px-3 py-2.5 font-bold text-ink">
+            {col}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border bg-paper">
+      {rows.map((row) => (
+        <tr>
+          <th scope="row" class="bg-cream/50 px-3 py-2.5 font-bold text-ink whitespace-nowrap">
+            {row.label}
+          </th>
+          {row.values.map((val) => (
+            <td class="px-3 py-2.5 text-ink">{val ?? '未公表'}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

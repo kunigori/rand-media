@@ -1,0 +1,111 @@
+---
+import '@/styles/global.css';
+import Header, { type NavLinkItem } from '@/components/navigation/Header.astro';
+import Navigation from '@/components/navigation/Navigation.astro';
+import Footer from '@/components/navigation/Footer.astro';
+import { buildCanonicalUrl, shouldNoIndex } from '@/lib/env';
+import fs from 'node:fs';
+import path from 'node:path';
+import YAML from 'yaml';
+import { navigationConfigSchema, siteConfigSchema } from '@/lib/schemas';
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  currentPath?: string;
+  topicsText?: string | null;
+  topicsHref?: string | null;
+  forceNoIndex?: boolean;
+  footerNotice?: string | null;
+}
+
+const {
+  title,
+  description = '親子で見つける、6年間の相棒。ランドセル専門WEBメディア「rand.」。',
+  canonicalPath = Astro.url.pathname,
+  currentPath = Astro.url.pathname,
+  topicsText = null,
+  topicsHref = null,
+  forceNoIndex = false,
+  footerNotice = null,
+} = Astro.props;
+
+const defaultPrimaryNav: NavLinkItem[] = [
+  { label: '特集', href: '/feature/' },
+  { label: 'ランドセル', href: '/item/' },
+  { label: 'ブランド', href: '/brand/' },
+  { label: '展示会', href: '/event/' },
+  { label: '口コミ', href: '/voice/' },
+];
+
+const defaultFooterNav: NavLinkItem[] = [
+  { label: '運営者情報', href: '/about/' },
+  { label: '編集方針', href: '/editorial-policy/' },
+  { label: '広告掲載', href: '/advertising/' },
+  { label: 'プライバシーポリシー', href: '/privacy/' },
+  { label: 'お問い合わせ', href: '/contact/' },
+];
+
+let primaryNav = defaultPrimaryNav;
+let footerNav = defaultFooterNav;
+let tagline = '親子で見つける、6年間の相棒。';
+
+try {
+  const navPath = path.resolve(process.cwd(), 'src/content/editorial/navigation.yaml');
+  if (fs.existsSync(navPath)) {
+    const parsed = navigationConfigSchema.safeParse(YAML.parse(fs.readFileSync(navPath, 'utf8')));
+    if (parsed.success) {
+      primaryNav = parsed.data.primary;
+      footerNav = parsed.data.footer;
+    }
+  }
+  const sitePath = path.resolve(process.cwd(), 'src/content/editorial/site.yaml');
+  if (fs.existsSync(sitePath)) {
+    const parsedSite = siteConfigSchema.safeParse(YAML.parse(fs.readFileSync(sitePath, 'utf8')));
+    if (parsedSite.success) {
+      tagline = parsedSite.data.tagline;
+    }
+  }
+} catch {
+  // Fallback safely to built-in nav constants in workerd runtime where fs is unavailable
+}
+
+const canonicalUrl = buildCanonicalUrl(canonicalPath);
+const noIndex = forceNoIndex || shouldNoIndex();
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'max-image-preview:large'} />
+    <slot name="head" />
+  </head>
+  <body class="bg-paper text-ink">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-paper"
+    >
+      本文へスキップ
+    </a>
+
+    <Header navItems={primaryNav} footerItems={footerNav} currentPath={currentPath} />
+    <Navigation
+      items={primaryNav}
+      currentPath={currentPath}
+      topicsText={topicsText}
+      topicsHref={topicsHref}
+    />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer tagline={tagline} links={footerNav} notice={footerNotice} />
+  </body>
+</html>

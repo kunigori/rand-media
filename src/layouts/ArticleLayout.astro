@@ -1,0 +1,134 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb, { type BreadcrumbItem } from '@/components/common/Breadcrumb.astro';
+import Badge, { type CategoryTone } from '@/components/ui/Badge.astro';
+import PRBadge from '@/components/ui/PRBadge.astro';
+import Photo from '@/components/common/Photo.astro';
+import TableOfContents, { type TocHeading } from '@/components/common/TableOfContents.astro';
+import AdSlot, { type ActiveAdData } from '@/components/advertising/AdSlot.astro';
+import RelatedArticles from '@/components/common/RelatedArticles.astro';
+import type { ArticleCardData } from '@/components/cards/ArticleCard.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface Props {
+  articleId: string;
+  title: string;
+  description: string;
+  category: 'feature' | 'guide' | 'news' | 'voice' | 'snap';
+  publishedDate: string;
+  updatedDate?: string | null;
+  authorName: string;
+  verifiedDate?: string | null;
+  sourceLabel?: string | null;
+  eyecatchAssetId?: string | null;
+  eyecatchRight?: MediaRight | null;
+  lead?: string;
+  headings?: TocHeading[];
+  breadcrumbs: BreadcrumbItem[];
+  isPr?: boolean;
+  sponsorName?: string | null;
+  showMidAd?: boolean;
+  midAd?: ActiveAdData | null;
+  endAd?: ActiveAdData | null;
+  relatedArticles?: ArticleCardData[];
+  forceNoIndex?: boolean;
+  footerNotice?: string | null;
+}
+
+const {
+  articleId,
+  title,
+  description,
+  category,
+  publishedDate,
+  updatedDate = null,
+  authorName,
+  verifiedDate = null,
+  sourceLabel = null,
+  eyecatchAssetId = null,
+  eyecatchRight = null,
+  lead,
+  headings = [],
+  breadcrumbs,
+  isPr = false,
+  sponsorName = null,
+  showMidAd = false,
+  midAd = null,
+  endAd = null,
+  relatedArticles = [],
+  forceNoIndex = false,
+  footerNotice = null,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`${title} | rand.`}
+  description={description}
+  forceNoIndex={forceNoIndex}
+  footerNotice={footerNotice}
+>
+  <article>
+    <div class="rand-article-container">
+      <Breadcrumb items={breadcrumbs} />
+
+      <header class="mt-2">
+        <div class="flex flex-wrap items-center gap-2">
+          {isPr && <PRBadge sponsorName={sponsorName} />}
+          <Badge label={category.toUpperCase()} tone={category as CategoryTone} />
+        </div>
+
+        <h1 class="type-h1 mt-3 text-ink">{title}</h1>
+
+        <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
+          <span>公開：<time>{publishedDate}</time></span>
+          {updatedDate && <span>更新：<time>{updatedDate}</time></span>}
+          <span>執筆：{authorName}</span>
+        </div>
+      </header>
+
+      <div class="my-5">
+        <Photo
+          assetId={eyecatchAssetId}
+          mediaRight={eyecatchRight}
+          ratio="4:3"
+          sizes="(min-width: 768px) 720px, 100vw"
+          alt={title}
+          placeholderLabel="記事メイン写真 4:3"
+          priority={true}
+        />
+      </div>
+
+      {lead && <p class="mt-0 mb-6 text-base leading-[1.9] text-ink">{lead}</p>}
+
+      {headings.length > 0 && <TableOfContents headings={headings} />}
+
+      <div class="prose-editorial">
+        <slot />
+      </div>
+
+      {showMidAd && <AdSlot slotName="article_mid" activeAd={midAd} />}
+
+      <slot name="after-mid" />
+
+      <!-- Provenance & Verification Credit -->
+      <aside class="mt-10 border-t border-b border-border bg-cream px-4 py-4 text-xs leading-[1.8] text-text-secondary">
+        <p class="m-0 font-bold text-ink">編集・出典・確認情報</p>
+        <p class="mt-1 mb-0">
+          担当：{authorName}
+          {verifiedDate && <span class="ml-3">情報確認日：{verifiedDate}</span>}
+        </p>
+        {sourceLabel && <p class="mt-0.5 mb-0">出典：{sourceLabel}</p>}
+      </aside>
+
+      <AdSlot slotName="article_end" activeAd={endAd} />
+    </div>
+
+    {
+      relatedArticles.length > 0 && (
+        <div class="rand-container">
+          <RelatedArticles articles={relatedArticles} currentArticleId={articleId} />
+        </div>
+      )
+    }
+  </article>
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+export interface Props {
+  sponsorName?: string | null;
+  compact?: boolean;
+  class?: string;
+}
+
+const { sponsorName, compact = false, class: className = '' } = Astro.props;
+const text = compact
+  ? 'PR'
+  : sponsorName
+    ? `PR / 提供：${sponsorName}`
+    : 'PR / 広告';
+---
+
+<span
+  class={`inline-flex items-center rounded-[2px] border border-ink bg-paper font-sans font-bold text-ink ${
+    compact ? 'px-1.5 py-0.5 text-[11px] leading-[1.3]' : 'px-2.5 py-1 text-xs leading-[1.4]'
+  } ${className}`}
+  data-testid="pr-badge"
+>
+  {text}
+</span>

@@ -1,0 +1,107 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export type AdSlotId = 'top_primary' | 'article_mid' | 'article_end' | 'event_featured';
+
+export interface ActiveAdData {
+  campaignId: string;
+  placementId: string;
+  sponsorBrandId: string;
+  sponsorName: string;
+  title: string;
+  targetUrl: string;
+  format: 'banner' | 'native';
+  creativeAssetId?: string | null;
+  creativeRight?: MediaRight | null;
+}
+
+export interface Props {
+  slotName: AdSlotId;
+  activeAd?: ActiveAdData | null;
+  fallbackTitle?: string;
+  fallbackHref?: string;
+  fallbackDescription?: string;
+  class?: string;
+}
+
+const {
+  slotName,
+  activeAd = null,
+  fallbackTitle = '2028年度 ランドセル選びガイド',
+  fallbackHref = '/guide/',
+  fallbackDescription = '色・重さ・素材・展示会スケジュールをまとめてチェック。',
+  class: className = '',
+} = Astro.props;
+
+const isBanner = activeAd ? activeAd.format === 'banner' : slotName === 'article_mid';
+const minHeightClass = isBanner ? 'min-h-[296px]' : 'min-h-[180px]';
+---
+
+<aside
+  aria-label={activeAd ? '広告枠' : '編集部おすすめ企画'}
+  data-ad-slot={slotName}
+  data-campaign-id={activeAd?.campaignId}
+  data-placement-id={activeAd?.placementId}
+  data-sponsor-brand-id={activeAd?.sponsorBrandId}
+  class={`my-8 border-y border-border py-4 ${minHeightClass} flex flex-col justify-center ${className}`}
+>
+  {
+    activeAd ? (
+      <div class="mx-auto w-full max-w-[600px] text-center">
+        <p class="m-0 mb-2 text-[11px] font-bold text-text-secondary">
+          広告 / PR・提供：{activeAd.sponsorName}
+        </p>
+        <a
+          href={activeAd.targetUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="group block text-ink no-underline"
+        >
+          {isBanner ? (
+            <div class="mx-auto w-[300px] max-w-full">
+              <Photo
+                assetId={activeAd.creativeAssetId}
+                mediaRight={activeAd.creativeRight}
+                ratio="4:3"
+                sizes="300px"
+                alt={activeAd.title}
+                placeholderLabel={`${activeAd.sponsorName} 純広告 (300×250)`}
+              />
+            </div>
+          ) : (
+            <div class="grid grid-cols-1 items-center gap-3 border border-border bg-cream p-3 text-left sm:grid-cols-[180px_1fr]">
+              <Photo
+                assetId={activeAd.creativeAssetId}
+                mediaRight={activeAd.creativeRight}
+                ratio="16:9"
+                sizes="180px"
+                alt={activeAd.title}
+                placeholderLabel={`${activeAd.sponsorName} PR`}
+              />
+              <div>
+                <p class="m-0 text-sm font-bold leading-[1.5] group-hover:underline">
+                  {activeAd.title}
+                </p>
+                <p class="mt-1 mb-0 text-xs text-text-secondary">詳しく見る ↗</p>
+              </div>
+            </div>
+          )}
+        </a>
+      </div>
+    ) : (
+      <div class="mx-auto w-full max-w-[600px]">
+        <a
+          href={fallbackHref}
+          class="flex min-h-[120px] flex-col justify-center border border-ink bg-cream px-5 py-4 text-ink no-underline hover:bg-feature/40"
+        >
+          <span class="font-display text-[11px] font-bold tracking-[0.04em] text-text-secondary">
+            rand. PICK UP
+          </span>
+          <p class="mt-1 mb-0 text-base font-bold leading-[1.5]">{fallbackTitle}</p>
+          <p class="mt-1 mb-0 text-xs text-text-secondary">{fallbackDescription}</p>
+        </a>
+      </div>
+    )
+  }
+</aside>

@@ -1,0 +1,32 @@
+---
+import Button from '@/components/ui/Button.astro';
+
+export interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  buttonLabel: string;
+  href: string;
+}
+
+const {
+  eyebrow = 'NEXT STEP',
+  title,
+  description,
+  buttonLabel,
+  href,
+} = Astro.props;
+---
+
+<section class="my-10 border-2 border-ink bg-cream p-6 text-center">
+  <p class="m-0 font-display text-xs font-bold tracking-[0.06em] uppercase text-text-secondary">
+    {eyebrow}
+  </p>
+  <h2 class="mt-2 mb-0 text-lg leading-[1.5] font-bold text-ink lg:text-xl">{title}</h2>
+  {description && <p class="mt-2 mb-0 text-xs leading-[1.7] text-text-secondary">{description}</p>}
+  <div class="mt-5">
+    <Button variant="primary" href={href}>
+      {buttonLabel}
+    </Button>
+  </div>
+</section>

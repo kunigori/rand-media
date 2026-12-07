@@ -1,0 +1,33 @@
+---
+export interface Props {
+  href: string;
+  external?: boolean;
+  sponsored?: boolean;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const { href, external = false, sponsored = false, class: className = '', ariaLabel } = Astro.props;
+
+const relParts = new Set<string>();
+if (external) {
+  relParts.add('noopener');
+  relParts.add('noreferrer');
+}
+if (sponsored) {
+  relParts.add('sponsored');
+  relParts.add('noopener');
+}
+const rel = relParts.size > 0 ? Array.from(relParts).join(' ') : undefined;
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={rel}
+  aria-label={ariaLabel}
+  class={`text-ink underline underline-offset-4 decoration-1 transition-colors duration-150 hover:text-focus ${className}`}
+>
+  <slot />
+  {external && <span class="ml-0.5 inline-block text-xs" aria-hidden="true">↗</span>}
+</a>

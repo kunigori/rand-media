@@ -1,0 +1,138 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb, { type BreadcrumbItem } from '@/components/common/Breadcrumb.astro';
+import PRBadge from '@/components/ui/PRBadge.astro';
+import FeatureHero, { type FeaturePalette } from '@/components/editorial/FeatureHero.astro';
+import TableOfContents, { type TocHeading } from '@/components/common/TableOfContents.astro';
+import CTA from '@/components/ui/CTA.astro';
+import RelatedArticles from '@/components/common/RelatedArticles.astro';
+import type { ArticleCardData } from '@/components/cards/ArticleCard.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface Props {
+  articleId: string;
+  title: string;
+  description: string;
+  templateType?: 'PR NEWS' | 'BRAND STORY' | 'PRODUCT FEATURE';
+  sponsorBrandId: string;
+  sponsorName: string;
+  campaignId: string;
+  lead?: string;
+  palette?: FeaturePalette;
+  eyecatchAssetId?: string | null;
+  eyecatchRight?: MediaRight | null;
+  breadcrumbs: BreadcrumbItem[];
+  headings?: TocHeading[];
+  officialUrl: string;
+  catalogUrl?: string | null;
+  publishedDate: string;
+  verifiedDate?: string | null;
+  creditText?: string;
+  relatedArticles?: ArticleCardData[];
+  forceNoIndex?: boolean;
+  footerNotice?: string | null;
+}
+
+const {
+  articleId,
+  title,
+  description,
+  templateType = 'BRAND STORY',
+  sponsorBrandId,
+  sponsorName,
+  campaignId,
+  lead,
+  palette = 'sand',
+  eyecatchAssetId = null,
+  eyecatchRight = null,
+  breadcrumbs,
+  headings = [],
+  officialUrl,
+  catalogUrl = null,
+  publishedDate,
+  verifiedDate = null,
+  creditText,
+  relatedArticles = [],
+  forceNoIndex = false,
+  footerNotice = null,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`[PR] ${title} | rand.`}
+  description={description}
+  forceNoIndex={forceNoIndex}
+  footerNotice={footerNotice}
+>
+  <article
+    data-sponsored-article
+    data-sponsor-brand-id={sponsorBrandId}
+    data-campaign-id={campaignId}
+  >
+    <!-- DESIGN_SYSTEM §7.4: PR badge MUST appear in first-view BEFORE cover photo and headline -->
+    <div class="rand-container">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="pb-3" data-testid="sponsored-top-pr">
+        <PRBadge sponsorName={sponsorName} />
+      </div>
+    </div>
+
+    <FeatureHero
+      palette={palette}
+      eyebrow={`${templateType} / TIE-UP`}
+      title={title}
+      lead={lead}
+      assetId={eyecatchAssetId}
+      mediaRight={eyecatchRight}
+      placeholderLabel="広告主提供・タイアップ表紙 4:5"
+    />
+
+    <div class="rand-article-container py-8">
+      {headings.length > 0 && <TableOfContents headings={headings} />}
+
+      <div class="prose-editorial">
+        <slot />
+      </div>
+
+      <!-- Sponsored Primary & Secondary CTAs (rel="sponsored" enforced) -->
+      <div class="my-8 space-y-3">
+        <CTA
+          brandId={sponsorBrandId}
+          type="official"
+          href={officialUrl}
+          variant="primary"
+          campaignId={campaignId}
+          isSponsored={true}
+        />
+        {catalogUrl && (
+          <CTA
+            brandId={sponsorBrandId}
+            type="catalog"
+            href={catalogUrl}
+            variant="secondary"
+            campaignId={campaignId}
+            isSponsored={true}
+          />
+        )}
+      </div>
+
+      <!-- Sponsored Credit (NO competitor AdSlots inside SponsoredLayout!) -->
+      <aside class="mt-8 border-y border-border bg-cream px-4 py-4 text-xs leading-[1.8] text-text-secondary">
+        <p class="m-0 font-bold text-ink">Sponsored by {sponsorName}</p>
+        <p class="mt-1 mb-0">
+          公開：{publishedDate}
+          {verifiedDate && <span class="ml-3">情報確認日：{verifiedDate}</span>}
+        </p>
+        {creditText && <p class="mt-0.5 mb-0">{creditText}</p>}
+      </aside>
+    </div>
+
+    {
+      relatedArticles.length > 0 && (
+        <div class="rand-container">
+          <RelatedArticles articles={relatedArticles} currentArticleId={articleId} />
+        </div>
+      )
+    }
+  </article>
+</BaseLayout>

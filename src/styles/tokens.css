@@ -1,14 +1,21 @@
 :root {
-  /* Core Neutral Palette (DESIGN_SYSTEM.md §3) */
+  /* Core Neutral Palette (DESIGN_SYSTEM.md §3 — Single Source of Truth) */
   --color-paper: #ffffff;
   --color-cream: #faf8f3;
   --color-ink: #252521;
   --color-text-secondary: #66645f;
   --color-border: #dedad2;
+  --color-border-strong: #9c9b94;
   --color-product: #f2f2ef;
-  --color-focus: #224b77;
 
-  /* Editorial Pop Category Palette */
+  /* Accessible State & Focus Tokens (WCAG 2.2 AA verified) */
+  --color-focus: #224b77;
+  --color-error: #b42318;
+  --color-error-bg: #fef3f2;
+  --color-disabled-bg: #eceae4;
+  --color-disabled-text: #706e68;
+
+  /* Editorial Pop Category Palette (Palette A) */
   --color-feature: #f5da79;
   --color-snap: #eab7c6;
   --color-guide: #dde7d3;
@@ -18,13 +25,18 @@
 
   /* Typography */
   --font-body: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
-  --font-display: Archivo, Arial, sans-serif;
+  --font-display: 'Archivo', Arial, sans-serif;
   --font-size-body: 1rem;
   --font-size-h1: 1.625rem;
   --font-size-h2: 1.375rem;
+  --font-size-h3: 1.125rem;
   --line-height-body: 1.9;
+  --tracking-body: 0.025em;
+  --tracking-heading: 0.02em;
+  --tracking-display: -0.025em;
+  --tracking-logo: -0.06em;
 
-  /* Spacing Scale (4px base) */
+  /* Spacing Scale (4/8/12/16/24/32/48/64/96) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -38,11 +50,19 @@
   /* Layout */
   --container-max: 1200px;
   --article-max: 720px;
+  --header-height: 60px;
+  --nav-height: 44px;
   --mobile-gutter: 16px;
+  --desktop-gutter: 32px;
   --mobile-grid-gap: 12px;
+  --desktop-grid-gap: 24px;
 
-  /* Radius */
+  /* Radius (DESIGN_SYSTEM.md §4: sharp editorial corners, no drop shadows) */
   --radius-photo: 0px;
   --radius-button: 2px;
   --radius-small: 4px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
 }

@@ -1,0 +1,88 @@
+---
+export interface Props {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  fullWidth?: boolean;
+  disabled?: boolean;
+  loading?: boolean;
+  target?: string;
+  rel?: string;
+  class?: string;
+  ariaLabel?: string;
+  id?: string;
+}
+
+const {
+  variant = 'primary',
+  href,
+  type = 'button',
+  fullWidth = false,
+  disabled = false,
+  loading = false,
+  target,
+  rel,
+  class: className = '',
+  ariaLabel,
+  id,
+} = Astro.props;
+
+const base =
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[2px] px-4 py-2.5 text-sm font-bold leading-[1.5] no-underline transition-colors duration-150';
+
+const variantClasses: Record<'primary' | 'secondary' | 'ghost', string> = {
+  primary: 'border border-ink bg-ink text-paper hover:bg-ink/90 active:bg-ink/80',
+  secondary: 'border border-ink bg-transparent text-ink hover:bg-cream active:bg-border/40',
+  ghost: 'border border-transparent bg-transparent text-ink underline underline-offset-4 hover:bg-cream',
+};
+
+const classes = [
+  base,
+  variantClasses[variant],
+  fullWidth ? 'w-full' : '',
+  disabled || loading ? 'pointer-events-none opacity-60' : '',
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  href ? (
+    <a
+      id={id}
+      href={disabled || loading ? undefined : href}
+      target={target}
+      rel={rel}
+      class={classes}
+      aria-label={ariaLabel}
+      aria-disabled={disabled || loading ? 'true' : undefined}
+      tabindex={disabled || loading ? -1 : undefined}
+    >
+      {loading && (
+        <span
+          class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+          aria-hidden="true"
+        />
+      )}
+      <slot />
+    </a>
+  ) : (
+    <button
+      id={id}
+      type={type}
+      class={classes}
+      disabled={disabled || loading}
+      aria-label={ariaLabel}
+      aria-busy={loading ? 'true' : undefined}
+    >
+      {loading && (
+        <span
+          class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+          aria-hidden="true"
+        />
+      )}
+      <slot />
+    </button>
+  )
+}
