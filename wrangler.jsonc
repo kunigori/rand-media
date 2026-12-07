@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rand-media",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  },
+  // Production PUBLIC_SITE_ENV / PUBLIC_SITE_URL / PUBLIC_R2_BASE_URL / PUBLIC_GA4_MEASUREMENT_ID
+  // are supplied explicitly at build/deploy time via GitHub Actions variables (never fake placeholders in prod).
+  // Production D1 / R2 bindings are enabled only after human resource creation and approval (Phase 1-B+):
+  // "d1_databases": [
+  //   { "binding": "DB", "database_name": "rand-media-db", "database_id": "<D1_PROD_ID>" }
+  // ],
+  // "r2_buckets": [
+  //   { "binding": "MEDIA_PRIVATE", "bucket_name": "rand-media-private" },
+  //   { "binding": "MEDIA_PUBLIC", "bucket_name": "rand-media-public" }
+  // ],
+  "env": {
+    "preview": {
+      "name": "rand-media-preview",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "PUBLIC_SITE_ENV": "preview",
+        "PUBLIC_GA4_MEASUREMENT_ID": ""
+      }
+      // Preview environment MUST use separate D1/R2 resources and NEVER bind production UGC/DB/GA4.
+    }
+  }
+}

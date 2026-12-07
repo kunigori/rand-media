@@ -1,0 +1,48 @@
+:root {
+  /* Core Neutral Palette (DESIGN_SYSTEM.md §3) */
+  --color-paper: #ffffff;
+  --color-cream: #faf8f3;
+  --color-ink: #252521;
+  --color-text-secondary: #66645f;
+  --color-border: #dedad2;
+  --color-product: #f2f2ef;
+  --color-focus: #224b77;
+
+  /* Editorial Pop Category Palette */
+  --color-feature: #f5da79;
+  --color-snap: #eab7c6;
+  --color-guide: #dde7d3;
+  --color-event: #b9cde7;
+  --color-voice: #d8cce9;
+  --color-brand: #e9dcc7;
+
+  /* Typography */
+  --font-body: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
+  --font-display: Archivo, Arial, sans-serif;
+  --font-size-body: 1rem;
+  --font-size-h1: 1.625rem;
+  --font-size-h2: 1.375rem;
+  --line-height-body: 1.9;
+
+  /* Spacing Scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Layout */
+  --container-max: 1200px;
+  --article-max: 720px;
+  --mobile-gutter: 16px;
+  --mobile-grid-gap: 12px;
+
+  /* Radius */
+  --radius-photo: 0px;
+  --radius-button: 2px;
+  --radius-small: 4px;
+}

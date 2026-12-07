@@ -1,0 +1,23 @@
+---
+import { getSiteEnv, shouldNoIndex } from '@/lib/env';
+
+const siteEnv = getSiteEnv();
+const noIndex = shouldNoIndex();
+const nowUtc = new Date().toISOString();
+
+if (noIndex) {
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<div
+  class="border border-border bg-cream px-4 py-3 text-sm"
+  data-testid="dynamic-probe"
+  data-runtime="workers-server-island"
+>
+  <p class="m-0 font-bold text-ink">Workers Server Island 稼働確認</p>
+  <p class="mt-1 mb-0 text-xs text-text-secondary">
+    環境: <code class="font-mono">{siteEnv}</code> / UTC: <time datetime={nowUtc}>{nowUtc}</time>
+  </p>
+</div>

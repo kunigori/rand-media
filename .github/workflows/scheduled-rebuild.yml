@@ -1,0 +1,87 @@
+name: Scheduled Daily Rebuild
+
+# 00:05 JST = 15:05 UTC (GitHub Actions の遅延を前提とし、広告時刻や権利撤回の保証には依存しない)
+on:
+  schedule:
+    - cron: '5 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 本番手動デプロイと同一 concurrency group を共有し、古い成果物による巻き戻りを防止
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  check_enabled:
+    name: Check Scheduled Deploy Flag
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.flag.outputs.enabled }}
+    steps:
+      - id: flag
+        run: |
+          if [ "${{ vars.ENABLE_SCHEDULED_DEPLOY }}" = "true" ]; then
+            echo "enabled=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "enabled=false" >> "${GITHUB_OUTPUT}"
+            echo "ENABLE_SCHEDULED_DEPLOY が true ではないため定時本番デプロイはスキップします（本番公開前は安全な無効状態）。" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+  quality:
+    needs: check_enabled
+    if: needs.check_enabled.outputs.enabled == 'true'
+    uses: ./.github/workflows/_quality-gate.yml
+    with:
+      site_env: 'production'
+      site_url: ${{ vars.PUBLIC_SITE_URL || 'https://example.invalid' }}
+      r2_base_url: ${{ vars.PUBLIC_R2_BASE_URL || '' }}
+      ga4_measurement_id: ${{ vars.PUBLIC_GA4_MEASUREMENT_ID || '' }}
+
+  deploy_scheduled:
+    name: Scheduled Production Deploy
+    needs: [check_enabled, quality]
+    if: needs.check_enabled.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SITE_ENV: 'production'
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      PUBLIC_R2_BASE_URL: ${{ vars.PUBLIC_R2_BASE_URL || '' }}
+      PUBLIC_GA4_MEASUREMENT_ID: ${{ vars.PUBLIC_GA4_MEASUREMENT_ID || '' }}
+    steps:
+      - name: Verify production configuration
+        run: |
+          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN_PROD }}" ] || [ -z "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]; then
+            echo "::error::本番シークレットが未設定です。"
+            exit 1
+          fi
+
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies (strict lockfile)
+        run: npm ci
+
+      - name: Run full release quality gate
+        run: npm run release
+
+      - name: Deploy Cloudflare Workers Production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PROD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      - name: Post-deploy smoke test
+        run: |
+          curl --fail --silent --show-error "${PUBLIC_SITE_URL}/" > /dev/null
+          curl --fail --silent --show-error "${PUBLIC_SITE_URL}/api/health" | grep '"ok":true'

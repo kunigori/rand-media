@@ -1,0 +1,41 @@
+name: Weekly Link Check
+
+# 毎週月曜 09:00 JST = 月曜 00:00 UTC
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-link-check
+  cancel-in-progress: true
+
+jobs:
+  check_links:
+    name: Check Internal & External Links
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SITE_ENV: 'preview'
+      PUBLIC_SITE_URL: 'https://preview.example.invalid'
+      PUBLIC_GA4_MEASUREMENT_ID: ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (from .nvmrc)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies (strict lockfile)
+        run: npm ci
+
+      - name: Build site for link check
+        run: npm run build
+
+      - name: Run link checker
+        run: npm run check:links

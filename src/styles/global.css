@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Map Tailwind v4 theme tokens directly to CSS custom properties (no double definitions) */
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-cream: var(--color-cream);
+  --color-ink: var(--color-ink);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-border: var(--color-border);
+  --color-product: var(--color-product);
+  --color-focus: var(--color-focus);
+  --color-feature: var(--color-feature);
+  --color-snap: var(--color-snap);
+  --color-guide: var(--color-guide);
+  --color-event: var(--color-event);
+  --color-voice: var(--color-voice);
+  --color-brand: var(--color-brand);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: var(--line-height-body);
+    letter-spacing: 0.025em;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+.rand-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -88,7 +88,7 @@
 
 | ID | 領域 | 未確定事項 | プレースホルダ | 確認期限の目安 |
 |---|---|---|---|---|
-| OPEN-01 | リポジトリ | GitHub リモート作成・リポジトリ名確定（プランは **GitHub Free 継続** で確定、ローカル Git 初期化は承認済み） | `rand-media` / `<GITHUB_OWNER>` | Phase 1-A 完了時〜外部連携前 |
+| OPEN-01 | リポジトリ | **完了**（2026-12-06: `kunigori/rand-media` private 作成・GitHub Free 継続・PR #1 作成済み） | `kunigori/rand-media` | 完了 |
 | OPEN-02 | ドメイン | 本番ドメイン・preview サブドメイン・R2 公開メディア用カスタムドメイン | `https://<PRODUCTION_DOMAIN>` / `https://preview.<PRODUCTION_DOMAIN>` / `https://media.<PRODUCTION_DOMAIN>` | Phase 1-A〜1-F（本番公開前） |
 | OPEN-03 | 商標・法務 | 「rand.」の商標調査（第41類/第35類等）、ドメイン取得可否 | — | 本番公開前（早期推奨） |
 | OPEN-04 | Cloudflare | アカウント構成、Workers プラン（Free / Paid \$5）、D1 ID、R2 バケット名、Access 設定 | `<CF_ACCOUNT_ID>`, `<D1_PROD_ID>`, `<D1_PREVIEW_ID>`, `rand-media-private`, `rand-media-public` | Phase 1-A 着手前 |
