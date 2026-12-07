@@ -5,6 +5,7 @@
   "compatibility_date": "2026-12-06",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "404-page"
@@ -26,6 +27,7 @@
     "preview": {
       "name": "rand-media-preview",
       "workers_dev": true,
+      "preview_urls": false,
       "vars": {
         "PUBLIC_SITE_ENV": "preview",
         "PUBLIC_GA4_MEASUREMENT_ID": ""

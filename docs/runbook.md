@@ -37,8 +37,8 @@
 | 領域 | 確認・設定項目 | プレースホルダ / 状態 |
 |---|---|---|
 | **ローカル環境** | Node 24 LTS（確定）、ローカル Git 初期化済み（`user.email` をリモート push 前に設定すること）、`gh auth login`、`npx wrangler login` | Node `v24.7.0` / `npm ci` 確認済み。外部 CLI ログインは人間実施待ち |
-| **GitHub（Free 継続）** | Private リポジトリ `kunigori/rand-media` 作成済み、`ENABLE_SCHEDULED_DEPLOY=false` / `CLOUDFLARE_ACCOUNT_ID` 設定済み。残: Actions Secrets (`CLOUDFLARE_API_TOKEN_PREVIEW`, `CLOUDFLARE_API_TOKEN_PROD`, 必要時 `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`)、Variables (`PREVIEW_SITE_URL`, `PUBLIC_SITE_URL`, `PUBLIC_R2_BASE_URL`, `PUBLIC_GA4_MEASUREMENT_ID`) | リポジトリ・初期変数/Account ID 設定済み。最小権限 API トークン・URL は人間設定待ち |
-| **Cloudflare** | Workers + Static Assets（**Pages 不作成**）、preview 用 URL へ **Cloudflare Access（Zero Trust Free 50席内）で認証保護**（`noindex` のみでは非公開にならない）、最小権限 API トークンを preview / prod 別発行、**Dashboard で R2 有効化**（2026-12-06 確認時 `code: 10042` 未有効）、Phase 1-B 以降に D1 / R2 (`private` / `public`) を preview / prod 分離作成 | Wrangler ログイン確認済み。Access・API トークン・R2 有効化は Dashboard で人間実施待ち |
+| **GitHub（Free 継続）** | Private リポジトリ `kunigori/rand-media` 作成済み、`ENABLE_SCHEDULED_DEPLOY=false` / `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN_PREVIEW` / `PREVIEW_SITE_URL` 設定済み。残: 本番公開前の `CLOUDFLARE_API_TOKEN_PROD`, `PUBLIC_SITE_URL`, `PUBLIC_R2_BASE_URL`, `PUBLIC_GA4_MEASUREMENT_ID`（必要時 `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`） | Preview 向けシークレット/変数設定完了。本番向けは Phase 1-F 承認時まで未設定で安全 |
+| **Cloudflare** | Preview Worker (`rand-media-preview`) 配備済み・`Cloudflare Access` 認証保護確認済み（未認証時 `302` で Access ログインへ誘導、`preview_urls: false` で回避URL無効化）・**R2 有効化確認済み**。残: Phase 1-B で D1 / R2 (`private` / `public`) を preview / prod 分離作成 | Preview 疎通・Access保護・R2有効化完了。D1/R2リソース作成は Phase 1-B で実施 |
 | **計測・SEO** | GA4 プロパティ・測定 ID（本番のみ）、Google Search Console 所有権確認・サイトマップ登録、同意・外部送信規律の方針決定 | `<PUBLIC_GA4_MEASUREMENT_ID>`（未設定） |
 | **事業・法務・運営** | `rand.` 商標調査・ドメイン取得、フォントライセンス記録（OFL 1.1 確認済み）、運営者情報・問い合わせ/撤回窓口フォーム・口コミ外部フォーム準備、公式SNS開設、メーカー許諾取得 | `<PRODUCTION_DOMAIN>`, `<CONTACT_FORM_URL>`, `<REVIEW_FORM_URL>`（未設定） |
 
