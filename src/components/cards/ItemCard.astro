@@ -1,0 +1,163 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface ItemSwatch {
+  variantId: string;
+  colorName: string;
+  hex: string;
+}
+
+export interface ItemCardData {
+  itemId: string;
+  href: string;
+  brandName: string;
+  name: string;
+  admissionYear: number;
+  priceTaxIn: number | null;
+  weightGram: number | null;
+  material: string | null;
+  status: 'upcoming' | 'available' | 'sold_out' | 'discontinued' | 'unknown';
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  bagPreviewColor?: string;
+  swatches?: ItemSwatch[];
+  missingYearNotice?: boolean;
+}
+
+export interface Props {
+  item: ItemCardData;
+  variant?: 'grid' | 'inline';
+}
+
+const { item, variant = 'grid' } = Astro.props;
+
+const statusLabels: Record<ItemCardData['status'], string | null> = {
+  upcoming: '発売予定',
+  available: null,
+  sold_out: '完売',
+  discontinued: '終売',
+  unknown: '販売状況：未確認',
+};
+
+const statusLabel = statusLabels[item.status];
+const priceText =
+  item.priceTaxIn !== null
+    ? `¥${item.priceTaxIn.toLocaleString('ja-JP')}`
+    : '価格：未公表';
+
+const specParts: string[] = [];
+specParts.push(
+  item.weightGram !== null ? `約${item.weightGram.toLocaleString('ja-JP')}g` : '重量：未公表',
+);
+if (item.material) specParts.push(item.material);
+const specText = specParts.join(' / ');
+---
+
+{
+  item.missingYearNotice ? (
+    <div class="border border-border bg-cream p-4 text-xs text-text-secondary" data-missing-year>
+      <p class="m-0 font-bold text-ink">{item.brandName} / {item.name}</p>
+      <p class="mt-1 mb-0">{item.admissionYear}年度モデルの仕様データは未登録です。</p>
+    </div>
+  ) : variant === 'inline' ? (
+    <article class="my-6 border-y border-border py-4">
+      <a
+        href={item.href}
+        class="group grid grid-cols-[100px_1fr] items-center gap-3.5 text-ink no-underline"
+      >
+        <Photo
+          assetId={item.assetId}
+          mediaRight={item.mediaRight}
+          ratio="1:1"
+          fit="contain"
+          surface="product"
+          sizes="100px"
+          alt={`${item.brandName} ${item.name}`}
+          bagPreviewColor={item.bagPreviewColor}
+          placeholderLabel="商品画像"
+        />
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
+            <span>{item.brandName}</span>
+            <span>/</span>
+            <span>{item.admissionYear}年度</span>
+            {statusLabel && (
+              <span class="border border-border-strong px-1.5 py-0.5 text-[10px] font-bold text-ink">
+                {statusLabel}
+              </span>
+            )}
+          </div>
+          <h3 class="mt-1 mb-0.5 text-sm leading-[1.5] font-bold text-ink group-hover:underline lg:text-base">
+            {item.name}
+          </h3>
+          <p class="m-0 text-sm font-bold text-ink">
+            <span class="font-display">{priceText}</span>
+            {item.priceTaxIn !== null && <span class="ml-1 text-[11px] font-normal text-text-secondary">税込</span>}
+          </p>
+          <p class="mt-0.5 mb-0 text-xs text-text-secondary">{specText}</p>
+          <p class="mt-1.5 mb-0 text-xs font-bold text-ink underline underline-offset-4">
+            商品詳細を見る →
+          </p>
+        </div>
+      </a>
+    </article>
+  ) : (
+    <article class="min-w-0">
+      <a href={item.href} class="group block text-ink no-underline">
+        <div class="relative">
+          <Photo
+            assetId={item.assetId}
+            mediaRight={item.mediaRight}
+            ratio="1:1"
+            fit="contain"
+            surface="product"
+            sizes="(min-width: 1024px) 280px, 46vw"
+            alt={`${item.brandName} ${item.name}`}
+            bagPreviewColor={item.bagPreviewColor}
+            placeholderLabel="商品画像"
+          />
+          {statusLabel && (
+            <span class="absolute top-1.5 left-1.5 rounded-[2px] border border-ink bg-paper px-1.5 py-0.5 text-[10px] font-bold text-ink">
+              {statusLabel}
+            </span>
+          )}
+        </div>
+
+        <p class="mt-2 mb-0.5 text-[11px] leading-[1.4] text-text-secondary">
+          {item.brandName} / {item.admissionYear}年度
+        </p>
+        <h3 class="m-0 text-sm leading-[1.5] font-bold text-ink group-hover:underline lg:text-base">
+          {item.name}
+        </h3>
+        <p class="mt-1.5 mb-0 type-price text-ink">
+          {priceText}
+          {item.priceTaxIn !== null && (
+            <span class="ml-1 font-sans text-[11px] font-normal text-text-secondary">税込</span>
+          )}
+        </p>
+        <p class="mt-1 mb-0 text-xs text-text-secondary">{specText}</p>
+      </a>
+
+      {/* Swatches kept outside main card link (no nested interactive elements) */}
+      {item.swatches && item.swatches.length > 0 && (
+        <ul
+          aria-label={`${item.name} のカラー展開`}
+          class="m-0 mt-2 flex flex-wrap items-center gap-1.5 list-none p-0"
+        >
+          {item.swatches.map((sw) => (
+            <li class="inline-flex items-center">
+              <span
+                class="inline-block h-[13px] w-[13px] rounded-full border border-ink/50"
+                style={`background-color: ${sw.hex};`}
+                title={sw.colorName}
+                aria-hidden="true"
+              />
+              <span class="sr-only">{sw.colorName}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  )
+}

@@ -1,0 +1,29 @@
+---
+import ItemCard, { type ItemCardData } from './ItemCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+
+export interface Props {
+  items: ItemCardData[];
+  emptyResetHref?: string;
+}
+
+const { items, emptyResetHref = '/item/' } = Astro.props;
+---
+
+{
+  items.length === 0 ? (
+    <StateNotice
+      kind="empty"
+      title="条件に一致するランドセルが見つかりませんでした"
+      description="絞り込み条件を少し広げてお試しください。"
+      actionLabel="条件をリセットする"
+      actionHref={emptyResetHref}
+    />
+  ) : (
+    <div class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+      {items.map((item) => (
+        <ItemCard item={item} variant="grid" />
+      ))}
+    </div>
+  )
+}

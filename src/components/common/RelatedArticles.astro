@@ -1,0 +1,26 @@
+---
+import SectionHead from './SectionHead.astro';
+import CompactCard from '@/components/cards/CompactCard.astro';
+import type { ArticleCardData } from '@/components/cards/ArticleCard.astro';
+
+export interface Props {
+  articles: ArticleCardData[];
+  currentArticleId?: string;
+}
+
+const { articles, currentArticleId } = Astro.props;
+const filtered = articles.filter((a) => a.articleId !== currentArticleId);
+---
+
+{
+  filtered.length > 0 && (
+    <section aria-labelledby="related-articles-heading" class="py-8">
+      <SectionHead en="RELATED." ja="関連記事" headingId="related-articles-heading" />
+      <div class="divide-y divide-border border-t border-b border-border lg:grid lg:grid-cols-2 lg:gap-x-8 lg:divide-y-0">
+        {filtered.map((art) => (
+          <CompactCard article={art} />
+        ))}
+      </div>
+    </section>
+  )
+}

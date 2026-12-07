@@ -1,0 +1,65 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import Badge, { type CategoryTone } from '@/components/ui/Badge.astro';
+import PRBadge from '@/components/ui/PRBadge.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface ArticleCardData {
+  articleId: string;
+  href: string;
+  title: string;
+  category: 'feature' | 'guide' | 'news' | 'voice' | 'snap';
+  dateFormatted: string;
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  placeholderLabel?: string;
+  isPr?: boolean;
+  sponsorName?: string | null;
+}
+
+export interface Props {
+  article: ArticleCardData;
+}
+
+const { article } = Astro.props;
+
+const categoryLabel: Record<ArticleCardData['category'], string> = {
+  feature: 'FEATURE',
+  guide: 'GUIDE',
+  news: 'NEWS',
+  voice: 'VOICE',
+  snap: 'SNAP',
+};
+---
+
+<article class="relative min-w-0">
+  <a
+    href={article.href}
+    aria-label={article.isPr ? `PR: ${article.title}` : article.title}
+    class="group block text-ink no-underline"
+  >
+    <div class="relative">
+      <Photo
+        assetId={article.assetId}
+        mediaRight={article.mediaRight}
+        ratio="4:3"
+        sizes="(min-width: 1024px) 280px, 46vw"
+        alt=""
+        placeholderLabel={article.placeholderLabel ?? `${categoryLabel[article.category]} 写真`}
+      />
+      <div class="pointer-events-none absolute top-1.5 right-1.5 z-10 flex items-center gap-1">
+        {article.isPr && <PRBadge compact />}
+        <Badge label={categoryLabel[article.category]} tone={article.category as CategoryTone} />
+      </div>
+    </div>
+
+    <div class="mt-2 mb-1 flex items-center gap-2 text-[11px] leading-[1.4] text-text-secondary">
+      <time>{article.dateFormatted}</time>
+      {article.isPr && article.sponsorName && <span>提供：{article.sponsorName}</span>}
+    </div>
+
+    <h3 class="m-0 line-clamp-3 text-sm leading-[1.6] font-bold text-ink group-hover:underline lg:text-base">
+      {article.title}
+    </h3>
+  </a>
+</article>

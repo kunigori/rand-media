@@ -1,0 +1,11 @@
+---
+import TableOfContents, { type TocHeading } from '@/components/common/TableOfContents.astro';
+
+export interface Props {
+  headings: TocHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<TableOfContents title="INDEX" headings={headings} />

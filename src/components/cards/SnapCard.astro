@@ -1,0 +1,37 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface SnapCardData {
+  id: string;
+  href: string;
+  title: string;
+  meta?: string;
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  placeholderLabel?: string;
+}
+
+export interface Props {
+  snap: SnapCardData;
+}
+
+const { snap } = Astro.props;
+---
+
+<article class="min-w-0">
+  <a href={snap.href} class="group block text-ink no-underline">
+    <Photo
+      assetId={snap.assetId}
+      mediaRight={snap.mediaRight}
+      ratio="3:4"
+      sizes="(min-width: 1024px) 280px, 46vw"
+      alt={snap.title}
+      placeholderLabel={snap.placeholderLabel ?? '親子スナップ 3:4'}
+    />
+    {snap.meta && <p class="mt-2 mb-0.5 text-[11px] text-ink/75">{snap.meta}</p>}
+    <h3 class="mt-1 mb-0 text-sm leading-[1.6] font-bold text-ink group-hover:underline lg:text-base">
+      {snap.title}
+    </h3>
+  </a>
+</article>

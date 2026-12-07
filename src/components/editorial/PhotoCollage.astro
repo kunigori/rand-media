@@ -1,0 +1,37 @@
+---
+import Photo, { type PhotoRatio } from '@/components/common/Photo.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface CollageItem {
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  alt?: string;
+  placeholderLabel?: string;
+}
+
+export interface Props {
+  photos: CollageItem[];
+  ratio?: PhotoRatio;
+  caption?: string;
+}
+
+const { photos, ratio = '1:1', caption } = Astro.props;
+---
+
+<figure class="my-8">
+  <div class="grid grid-cols-2 gap-3 lg:gap-4">
+    {
+      photos.slice(0, 4).map((p, idx) => (
+        <Photo
+          assetId={p.assetId}
+          mediaRight={p.mediaRight}
+          ratio={ratio}
+          sizes="(min-width: 1024px) 340px, 46vw"
+          alt={p.alt ?? ''}
+          placeholderLabel={p.placeholderLabel ?? `ディテール写真 ${idx + 1}`}
+        />
+      ))
+    }
+  </div>
+  {caption && <figcaption class="type-caption mt-2">{caption}</figcaption>}
+</figure>

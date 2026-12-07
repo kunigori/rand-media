@@ -1,0 +1,94 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb, { type BreadcrumbItem } from '@/components/common/Breadcrumb.astro';
+import FeatureHero, { type FeaturePalette } from '@/components/editorial/FeatureHero.astro';
+import FeatureIndex from '@/components/editorial/FeatureIndex.astro';
+import type { TocHeading } from '@/components/common/TableOfContents.astro';
+import RelatedArticles from '@/components/common/RelatedArticles.astro';
+import type { ArticleCardData } from '@/components/cards/ArticleCard.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface Props {
+  articleId: string;
+  title: string;
+  description: string;
+  eyebrow: string;
+  lead?: string;
+  palette?: FeaturePalette;
+  eyecatchAssetId?: string | null;
+  eyecatchRight?: MediaRight | null;
+  breadcrumbs: BreadcrumbItem[];
+  headings?: TocHeading[];
+  authorName: string;
+  publishedDate: string;
+  verifiedDate?: string | null;
+  relatedArticles?: ArticleCardData[];
+  forceNoIndex?: boolean;
+  footerNotice?: string | null;
+}
+
+const {
+  articleId,
+  title,
+  description,
+  eyebrow,
+  lead,
+  palette = 'soft-green',
+  eyecatchAssetId = null,
+  eyecatchRight = null,
+  breadcrumbs,
+  headings = [],
+  authorName,
+  publishedDate,
+  verifiedDate = null,
+  relatedArticles = [],
+  forceNoIndex = false,
+  footerNotice = null,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`${title} | rand.`}
+  description={description}
+  forceNoIndex={forceNoIndex}
+  footerNotice={footerNotice}
+>
+  <article>
+    <div class="rand-container">
+      <Breadcrumb items={breadcrumbs} />
+    </div>
+
+    <FeatureHero
+      palette={palette}
+      eyebrow={eyebrow}
+      title={title}
+      lead={lead}
+      assetId={eyecatchAssetId}
+      mediaRight={eyecatchRight}
+    />
+
+    <div class="rand-article-container py-8">
+      {headings.length > 0 && <FeatureIndex headings={headings} />}
+
+      <div class="prose-editorial">
+        <slot />
+      </div>
+
+      <aside class="mt-10 border-y border-border bg-cream px-4 py-4 text-xs leading-[1.8] text-text-secondary">
+        <p class="m-0 font-bold text-ink">企画クレジット</p>
+        <p class="mt-1 mb-0">
+          公開：{publishedDate} / 編集：{authorName}
+          {verifiedDate && <span class="ml-3">情報確認日：{verifiedDate}</span>}
+        </p>
+      </aside>
+    </div>
+
+    {
+      relatedArticles.length > 0 && (
+        <div class="rand-container">
+          <RelatedArticles articles={relatedArticles} currentArticleId={articleId} />
+        </div>
+      )
+    }
+  </article>
+</BaseLayout>

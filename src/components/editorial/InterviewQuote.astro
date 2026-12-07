@@ -1,0 +1,17 @@
+---
+export interface Props {
+  quote: string;
+  speaker: string;
+  note?: string;
+}
+
+const { quote, speaker, note } = Astro.props;
+---
+
+<blockquote class="my-8 border-l-2 border-ink bg-cream px-5 py-4">
+  <p class="m-0 text-base leading-[1.85] font-medium text-ink">「{quote}」</p>
+  <footer class="mt-2.5 text-xs text-text-secondary">
+    <cite class="not-italic font-bold text-ink">{speaker}</cite>
+    {note && <span class="ml-2">{note}</span>}
+  </footer>
+</blockquote>

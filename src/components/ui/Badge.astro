@@ -1,0 +1,28 @@
+---
+export type CategoryTone = 'feature' | 'guide' | 'news' | 'voice' | 'snap' | 'brand' | 'event' | 'neutral';
+
+export interface Props {
+  label: string;
+  tone?: CategoryTone;
+  class?: string;
+}
+
+const { label, tone = 'feature', class: className = '' } = Astro.props;
+
+const toneBg: Record<CategoryTone, string> = {
+  feature: 'bg-feature text-ink border-ink',
+  guide: 'bg-guide text-ink border-ink',
+  news: 'bg-cream text-ink border-ink',
+  voice: 'bg-voice text-ink border-ink',
+  snap: 'bg-snap text-ink border-ink',
+  brand: 'bg-brand text-ink border-ink',
+  event: 'bg-event text-ink border-ink',
+  neutral: 'bg-paper text-ink border-border-strong',
+};
+---
+
+<span
+  class={`inline-block rounded-[2px] border px-1.5 py-0.5 font-display text-[11px] leading-[1.3] font-bold tracking-[0.02em] uppercase ${toneBg[tone]} ${className}`}
+>
+  {label}
+</span>

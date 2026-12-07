@@ -1,0 +1,39 @@
+---
+import Photo from '@/components/common/Photo.astro';
+import Badge, { type CategoryTone } from '@/components/ui/Badge.astro';
+import PRBadge from '@/components/ui/PRBadge.astro';
+import type { ArticleCardData } from './ArticleCard.astro';
+
+export interface Props {
+  article: ArticleCardData;
+}
+
+const { article } = Astro.props;
+---
+
+<article class="border-b border-border py-3 last:border-b-0">
+  <a
+    href={article.href}
+    aria-label={article.isPr ? `PR: ${article.title}` : article.title}
+    class="group grid grid-cols-[96px_1fr] items-center gap-3.5 text-ink no-underline"
+  >
+    <Photo
+      assetId={article.assetId}
+      mediaRight={article.mediaRight}
+      ratio="1:1"
+      sizes="96px"
+      alt=""
+      placeholderLabel={article.category.toUpperCase()}
+    />
+    <div class="min-w-0">
+      <div class="mb-1 flex flex-wrap items-center gap-1.5">
+        {article.isPr && <PRBadge compact />}
+        <Badge label={article.category.toUpperCase()} tone={article.category as CategoryTone} />
+        <time class="text-[11px] text-text-secondary">{article.dateFormatted}</time>
+      </div>
+      <h3 class="m-0 line-clamp-2 text-sm leading-[1.55] font-bold text-ink group-hover:underline">
+        {article.title}
+      </h3>
+    </div>
+  </a>
+</article>

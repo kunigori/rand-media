@@ -1,0 +1,57 @@
+---
+import type { NavLinkItem } from './Header.astro';
+
+export interface Props {
+  items: NavLinkItem[];
+  currentPath?: string;
+  topicsText?: string | null;
+  topicsHref?: string | null;
+}
+
+const { items, currentPath = '/', topicsText = null, topicsHref = null } = Astro.props;
+---
+
+<nav aria-label="カテゴリナビゲーション" class="border-b border-border bg-paper">
+  <div class="rand-container no-scrollbar flex min-h-[44px] items-center gap-5 overflow-x-auto whitespace-nowrap">
+    {
+      items.map((item) => {
+        const isActive =
+          item.href === '/'
+            ? currentPath === '/'
+            : currentPath === item.href || currentPath.startsWith(item.href);
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class={`inline-flex min-h-[44px] items-center border-b-2 text-xs font-bold no-underline transition-colors duration-150 ${
+              isActive
+                ? 'border-ink text-ink'
+                : 'border-transparent text-ink/80 hover:border-border-strong hover:text-ink'
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })
+    }
+  </div>
+</nav>
+
+{
+  topicsText && (
+    <div class="border-b border-border bg-cream">
+      <div class="rand-container flex items-center gap-2.5 py-2 text-xs">
+        <span class="shrink-0 border border-ink px-1.5 py-0.5 font-display text-[11px] leading-none font-bold text-ink">
+          TOPICS
+        </span>
+        {topicsHref ? (
+          <a href={topicsHref} class="truncate text-ink no-underline hover:underline">
+            {topicsText}
+          </a>
+        ) : (
+          <span class="truncate text-ink">{topicsText}</span>
+        )}
+      </div>
+    </div>
+  )
+}

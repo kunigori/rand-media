@@ -1,0 +1,54 @@
+---
+export interface Props {
+  brandId: string;
+  type: 'official' | 'catalog' | 'event_reservation';
+  href: string;
+  label?: string;
+  variant?: 'primary' | 'secondary';
+  campaignId?: string | null;
+  itemId?: string | null;
+  eventId?: string | null;
+  isSponsored?: boolean;
+  class?: string;
+}
+
+const {
+  brandId,
+  type,
+  href,
+  label,
+  variant = type === 'official' ? 'primary' : 'secondary',
+  campaignId,
+  itemId,
+  eventId,
+  isSponsored = false,
+  class: className = '',
+} = Astro.props;
+
+const defaultLabels: Record<Props['type'], string> = {
+  official: '公式サイトを見る',
+  catalog: 'カタログ請求について',
+  event_reservation: '展示会の予約・詳細を見る',
+};
+
+const rel = isSponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+const styleClass =
+  variant === 'primary'
+    ? 'border border-ink bg-ink text-paper hover:bg-ink/90'
+    : 'border border-ink bg-transparent text-ink hover:bg-cream';
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel={rel}
+  data-outbound-type={type}
+  data-brand-id={brandId}
+  data-item-id={itemId ?? undefined}
+  data-event-id={eventId ?? undefined}
+  data-campaign-id={campaignId ?? undefined}
+  class={`flex min-h-12 w-full items-center justify-center gap-1.5 rounded-[2px] px-4 py-3 text-center text-sm font-bold no-underline transition-colors duration-150 ${styleClass} ${className}`}
+>
+  <span>{label ?? defaultLabels[type]}</span>
+  <span aria-hidden="true">↗</span>
+</a>

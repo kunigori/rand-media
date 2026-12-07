@@ -1,0 +1,71 @@
+---
+import SnapCard, { type SnapCardData } from './SnapCard.astro';
+
+export interface Props {
+  items: SnapCardData[];
+  layout?: 'grid' | 'scroll';
+  galleryId?: string;
+}
+
+const { items, layout = 'grid', galleryId = 'snap-gallery' } = Astro.props;
+---
+
+{
+  layout === 'scroll' ? (
+    <div class="relative" data-snap-gallery={galleryId}>
+      <div class="mb-3 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          data-gallery-prev={galleryId}
+          aria-label="前のスナップへ"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ink bg-paper text-sm font-bold text-ink"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          data-gallery-next={galleryId}
+          aria-label="次のスナップへ"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ink bg-paper text-sm font-bold text-ink"
+        >
+          →
+        </button>
+      </div>
+      <div
+        id={galleryId}
+        tabindex="0"
+        aria-label="スナップ横スクロール一覧"
+        class="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 lg:gap-6"
+      >
+        {items.map((snap) => (
+          <div class="w-[172px] shrink-0 snap-start lg:w-[260px]">
+            <SnapCard snap={snap} />
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <div class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+      {items.map((snap) => (
+        <SnapCard snap={snap} />
+      ))}
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-prev]').forEach((btn) => {
+    const id = btn.dataset.galleryPrev;
+    const scroller = id ? document.getElementById(id) : null;
+    btn.addEventListener('click', () => {
+      scroller?.scrollBy({ left: -240, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-next]').forEach((btn) => {
+    const id = btn.dataset.galleryNext;
+    const scroller = id ? document.getElementById(id) : null;
+    btn.addEventListener('click', () => {
+      scroller?.scrollBy({ left: 240, behavior: 'smooth' });
+    });
+  });
+</script>

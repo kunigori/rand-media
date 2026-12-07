@@ -1,0 +1,142 @@
+---
+import type { MediaRight } from '@/lib/schemas';
+import { resolveMediaUrl } from '@/lib/media';
+
+export type PhotoRatio = '4:5' | '4:3' | '3:4' | '1:1' | '16:9';
+
+export interface Props {
+  assetId?: string | null;
+  mediaRight?: MediaRight | null;
+  ratio?: PhotoRatio;
+  sizes?: string;
+  alt?: string;
+  focalPoint?: { x: number; y: number } | null;
+  priority?: boolean;
+  fit?: 'cover' | 'contain';
+  surface?: 'editorial' | 'product';
+  placeholderLabel?: string;
+  bagPreviewColor?: string;
+  class?: string;
+}
+
+const {
+  assetId = null,
+  mediaRight = null,
+  ratio = '4:3',
+  sizes = '(min-width: 1024px) 400px, 50vw',
+  alt,
+  focalPoint = null,
+  priority = false,
+  fit = 'cover',
+  surface = 'editorial',
+  placeholderLabel,
+  bagPreviewColor,
+  class: className = '',
+} = Astro.props;
+
+const ratioDimensions: Record<PhotoRatio, { w: number; h: number; aspectClass: string }> = {
+  '4:5': { w: 1200, h: 1500, aspectClass: 'aspect-[4/5]' },
+  '4:3': { w: 1200, h: 900, aspectClass: 'aspect-[4/3]' },
+  '3:4': { w: 1200, h: 1600, aspectClass: 'aspect-[3/4]' },
+  '1:1': { w: 1200, h: 1200, aspectClass: 'aspect-square' },
+  '16:9': { w: 1600, h: 900, aspectClass: 'aspect-video' },
+};
+
+const dim = ratioDimensions[ratio];
+const r2PublicBaseUrl = import.meta.env.PUBLIC_R2_BASE_URL ?? '';
+
+let resolvedUrl: string | null = null;
+let srcset: string | undefined;
+let effectiveAlt = alt ?? mediaRight?.alt ?? '';
+let effectiveFocal = focalPoint ?? mediaRight?.focal_point ?? { x: 0.5, y: 0.5 };
+let imgWidth = mediaRight?.width ?? dim.w;
+let imgHeight = mediaRight?.height ?? dim.h;
+
+if (mediaRight && r2PublicBaseUrl) {
+  const res = resolveMediaUrl(mediaRight, {
+    r2PublicBaseUrl,
+    preferredWidth: 1200,
+    requiredScope: 'web',
+  });
+  if (res.evaluation.allowed && res.url) {
+    resolvedUrl = res.url;
+    const entries = mediaRight.public_variants
+      .map((v) => {
+        const vRes = resolveMediaUrl(mediaRight, {
+          r2PublicBaseUrl,
+          preferredWidth: v.width,
+          requiredScope: 'web',
+        });
+        return vRes.url ? `${vRes.url} ${v.width}w` : null;
+      })
+      .filter((x): x is string => Boolean(x));
+    if (entries.length > 0) {
+      srcset = Array.from(new Set(entries)).join(', ');
+    }
+  }
+}
+
+const objectPos = `${Math.round(effectiveFocal.x * 100)}% ${Math.round(effectiveFocal.y * 100)}%`;
+const isProductSurface = surface === 'product' || fit === 'contain';
+const bgClass = isProductSurface
+  ? 'bg-product'
+  : ratio === '4:5'
+    ? 'bg-gradient-to-br from-[#d2d3c0] to-[#e8d2c2]'
+    : ratio === '3:4'
+      ? 'bg-gradient-to-br from-[#d5d7cd] to-[#e7cabe]'
+      : 'bg-gradient-to-br from-[#dbd5c8] to-[#ede9df]';
+---
+
+<div
+  class={`relative overflow-hidden ${dim.aspectClass} ${bgClass} ${
+    isProductSurface ? 'rounded-[2px]' : 'rounded-none'
+  } ${className}`}
+  data-photo-asset={assetId ?? undefined}
+  data-photo-ratio={ratio}
+>
+  {
+    resolvedUrl ? (
+      <img
+        src={resolvedUrl}
+        srcset={srcset}
+        sizes={sizes}
+        alt={effectiveAlt}
+        width={imgWidth}
+        height={imgHeight}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        fetchpriority={priority ? 'high' : undefined}
+        class={`block h-full w-full ${fit === 'contain' ? 'object-contain p-3' : 'object-cover'}`}
+        style={`object-position: ${objectPos};`}
+      />
+    ) : (
+      <div
+        class="relative flex h-full w-full flex-col items-center justify-center p-3 text-center"
+        role={effectiveAlt ? 'img' : undefined}
+        aria-label={effectiveAlt || undefined}
+        aria-hidden={effectiveAlt ? undefined : 'true'}
+      >
+        {isProductSurface ? (
+          <div class="relative flex h-full w-full flex-col items-center justify-center">
+            <div
+              class="relative h-[56%] w-[46%] rounded-[10px_10px_13px_13px] border-2 border-ink/35"
+              style={`background-color: ${bagPreviewColor ?? '#a77553'}; box-shadow: inset 0 -10px 0 rgba(0,0,0,0.08);`}
+            >
+              <div
+                class="mx-auto mt-2 h-[28%] w-[82%] rounded-[4px_4px_14px_14px] border border-ink/35"
+                style={`background-color: ${bagPreviewColor ?? '#a77553'};`}
+              />
+            </div>
+            <span class="mt-2 text-[10px] leading-tight text-text-secondary">
+              {placeholderLabel ?? '商品画像準備中'}
+            </span>
+          </div>
+        ) : (
+          <span class="bg-paper/85 px-2.5 py-1.5 text-xs leading-snug text-ink">
+            {placeholderLabel ?? (effectiveAlt || '写真準備中')}
+          </span>
+        )}
+      </div>
+    )
+  }
+</div>

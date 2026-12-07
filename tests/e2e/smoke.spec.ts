@@ -16,7 +16,7 @@ test.describe('Phase 1-A minimal site & Workers runtime smoke tests', () => {
     expect(response?.status()).toBe(200);
 
     // Approved rand. logo presence & typography
-    const logo = page.getByRole('link', { name: 'rand. トップページ' });
+    const logo = page.locator('header').getByRole('link', { name: 'rand. トップページ' });
     await expect(logo).toBeVisible();
     await expect(logo).toHaveText('rand.');
 

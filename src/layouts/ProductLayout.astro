@@ -1,0 +1,236 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb, { type BreadcrumbItem } from '@/components/common/Breadcrumb.astro';
+import Photo from '@/components/common/Photo.astro';
+import CTA from '@/components/ui/CTA.astro';
+import ReviewCard from '@/components/cards/ReviewCard.astro';
+import EventCard, { type EventCardData } from '@/components/cards/EventCard.astro';
+import type { PublicReviewDTO } from '@/lib/d1';
+import type { ItemSwatch } from '@/components/cards/ItemCard.astro';
+import type { MediaRight } from '@/lib/schemas';
+
+export interface ProductSpecItem {
+  label: string;
+  value: string | null;
+}
+
+export interface Props {
+  itemId: string;
+  brandId: string;
+  brandName: string;
+  brandHref: string;
+  name: string;
+  description: string;
+  selectedYear: number;
+  availableYears: number[];
+  canonicalPath: string;
+  priceTaxIn: number | null;
+  weightGram: number | null;
+  material: string | null;
+  statusLabel: string;
+  mainAssetId?: string | null;
+  mainMediaRight?: MediaRight | null;
+  bagPreviewColor?: string;
+  swatches?: ItemSwatch[];
+  officialUrl?: string | null;
+  catalogUrl?: string | null;
+  specs: ProductSpecItem[];
+  verifiedDate?: string | null;
+  sourceLabel?: string | null;
+  breadcrumbs: BreadcrumbItem[];
+  reviews?: PublicReviewDTO[];
+  events?: EventCardData[];
+  forceNoIndex?: boolean;
+  footerNotice?: string | null;
+}
+
+const {
+  itemId,
+  brandId,
+  brandName,
+  brandHref,
+  name,
+  description,
+  selectedYear,
+  availableYears,
+  canonicalPath,
+  priceTaxIn,
+  weightGram,
+  material,
+  statusLabel,
+  mainAssetId = null,
+  mainMediaRight = null,
+  bagPreviewColor,
+  swatches = [],
+  officialUrl = null,
+  catalogUrl = null,
+  specs,
+  verifiedDate = null,
+  sourceLabel = null,
+  breadcrumbs,
+  reviews = [],
+  events = [],
+  forceNoIndex = false,
+  footerNotice = null,
+} = Astro.props;
+
+const priceDisplay =
+  priceTaxIn !== null ? `¥${priceTaxIn.toLocaleString('ja-JP')}` : '価格：未公表';
+const weightDisplay =
+  weightGram !== null ? `約${weightGram.toLocaleString('ja-JP')}g` : '重量：未公表';
+---
+
+<BaseLayout
+  title={`${brandName} ${name}（${selectedYear}年度） | rand.`}
+  description={description}
+  canonicalPath={canonicalPath}
+  forceNoIndex={forceNoIndex}
+  footerNotice={footerNotice}
+>
+  <div class="rand-container pb-12" data-product-detail data-item-id={itemId} data-admission-year={selectedYear}>
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="mt-2 lg:grid lg:grid-cols-12 lg:gap-10">
+      <!-- Left: Product Main Photo (1:1 contain on #F2F2EF) -->
+      <div class="lg:col-span-6">
+        <Photo
+          assetId={mainAssetId}
+          mediaRight={mainMediaRight}
+          ratio="1:1"
+          fit="contain"
+          surface="product"
+          sizes="(min-width: 1024px) 560px, 100vw"
+          alt={`${brandName} ${name} ${selectedYear}年度モデル`}
+          bagPreviewColor={bagPreviewColor}
+          placeholderLabel={`${brandName} ${name} (${selectedYear}年度)`}
+          priority={true}
+        />
+      </div>
+
+      <!-- Right: Key Specs, Year Switcher, Swatches, CTAs -->
+      <div class="mt-5 lg:col-span-6 lg:mt-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href={brandHref} class="text-xs font-bold text-text-secondary underline underline-offset-4 hover:text-ink">
+            {brandName}
+          </a>
+          <span class="border border-ink bg-paper px-2 py-0.5 text-[11px] font-bold text-ink">
+            {statusLabel}
+          </span>
+        </div>
+
+        <h1 class="type-h1 mt-2 text-ink">{name}</h1>
+
+        <!-- Admission Year Switcher -->
+        {availableYears.length > 0 && (
+          <nav aria-label="対象年度切替" class="mt-4 flex flex-wrap gap-2">
+            {availableYears.map((yr) => (
+              <a
+                href={`?year=${yr}`}
+                aria-current={yr === selectedYear ? 'page' : undefined}
+                class={`inline-flex min-h-11 items-center rounded-[2px] border px-3 text-xs font-bold no-underline ${
+                  yr === selectedYear
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-border-strong bg-paper text-ink hover:bg-cream'
+                }`}
+              >
+                {yr}年度モデル
+              </a>
+            ))}
+          </nav>
+        )}
+
+        <!-- Price & Headline Specs -->
+        <div class="mt-5 border-y border-border py-4">
+          <p class="m-0 font-display text-2xl font-bold text-ink lg:text-3xl">
+            {priceDisplay}
+            {priceTaxIn !== null && (
+              <span class="ml-1.5 font-sans text-xs font-normal text-text-secondary">税込</span>
+            )}
+          </p>
+          <p class="mt-2 mb-0 text-sm text-text-secondary">
+            {weightDisplay}
+            {material ? ` / ${material}` : ' / 素材：未公表'}
+          </p>
+        </div>
+
+        <!-- Color Variants (44px accessible interactive or labeled display) -->
+        {swatches.length > 0 && (
+          <div class="mt-5">
+            <p class="m-0 mb-2 text-xs font-bold text-ink">カラー展開（{swatches.length}色）</p>
+            <ul class="m-0 flex flex-wrap gap-2 list-none p-0">
+              {swatches.map((sw) => (
+                <li class="inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-border px-3 py-1.5 text-xs">
+                  <span
+                    class="inline-block h-4 w-4 rounded-full border border-ink/50"
+                    style={`background-color: ${sw.hex};`}
+                    aria-hidden="true"
+                  />
+                  <span>{sw.colorName}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <!-- Official / Catalog CTAs -->
+        <div class="mt-6 space-y-3">
+          {officialUrl && (
+            <CTA brandId={brandId} itemId={itemId} type="official" href={officialUrl} variant="primary" />
+          )}
+          {catalogUrl && (
+            <CTA brandId={brandId} itemId={itemId} type="catalog" href={catalogUrl} variant="secondary" />
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Editorial Note Slot + Detail Spec Table -->
+    <div class="mx-auto mt-10 max-w-[720px]">
+      <slot />
+
+      <section aria-labelledby="spec-table-heading" class="mt-8">
+        <h2 id="spec-table-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+          詳細仕様（{selectedYear}年度）
+        </h2>
+        <dl class="mt-4 divide-y divide-border border-y border-border text-sm">
+          {specs.map((row) => (
+            <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+              <dt class="font-bold text-text-secondary">{row.label}</dt>
+              <dd class="m-0 text-ink">{row.value ?? '未公表'}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="mt-3 text-xs text-text-secondary">
+          {verifiedDate ? `確認日：${verifiedDate}` : '確認日：確認中'}
+          {sourceLabel && <span class="ml-3">出典：{sourceLabel}</span>}
+        </p>
+      </section>
+
+      {reviews.length > 0 && (
+        <section aria-labelledby="product-reviews-heading" class="mt-12">
+          <h2 id="product-reviews-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+            購入者・検討者の口コミ
+          </h2>
+          <div class="mt-4 space-y-4">
+            {reviews.map((rev) => (
+              <ReviewCard review={rev} brandName={brandName} itemName={name} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {events.length > 0 && (
+        <section aria-labelledby="product-events-heading" class="mt-12">
+          <h2 id="product-events-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+            関連する展示会
+          </h2>
+          <div class="mt-4 space-y-3">
+            {events.map((ev) => (
+              <EventCard event={ev} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>

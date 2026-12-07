@@ -95,7 +95,24 @@ async function runCli() {
   }
 
   const dynamicAllowedPrefixes = ['/api/', '/media/', '/_server-islands/'];
+  // P0 routes scheduled for Phase 1-D (media routes) and Phase 1-E (policy/about/advertising)
+  const pendingPhase1d1eRoutes = new Set([
+    '/feature/',
+    '/guide/',
+    '/news/',
+    '/brand/',
+    '/item/',
+    '/event/',
+    '/voice/',
+    '/search/',
+    '/about/',
+    '/editorial-policy/',
+    '/advertising/',
+    '/privacy/',
+    '/contact/',
+  ]);
   const brokenInternal: string[] = [];
+  const pendingInternal = new Set<string>();
   const externalUrls = new Set<string>();
   const htmlFiles = walkHtml(staticRoot);
 
@@ -115,7 +132,11 @@ async function runCli() {
       const candidateDirect = path.join(staticRoot, clean);
       const candidateIndex = path.join(staticRoot, clean, 'index.html');
       if (!fs.existsSync(candidateDirect) && !fs.existsSync(candidateIndex)) {
-        brokenInternal.push(`${path.relative(staticRoot, file)} -> ${href}`);
+        if (pendingPhase1d1eRoutes.has(clean)) {
+          pendingInternal.add(clean);
+        } else {
+          brokenInternal.push(`${path.relative(staticRoot, file)} -> ${href}`);
+        }
       }
     }
   }

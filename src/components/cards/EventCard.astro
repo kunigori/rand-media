@@ -1,0 +1,70 @@
+---
+import Badge from '@/components/ui/Badge.astro';
+import type { EventLifecycleState } from '@/lib/date';
+
+export interface EventCardData {
+  eventId: string;
+  href: string;
+  title: string;
+  prefectureName: string;
+  venueName: string;
+  dateText: string;
+  timeText?: string | null;
+  lifecycleState: EventLifecycleState;
+  reservationRequired?: boolean | null;
+  brandNames: string[];
+  isPr?: boolean;
+}
+
+export interface Props {
+  event: EventCardData;
+}
+
+const { event } = Astro.props;
+
+const stateTextMap: Record<EventLifecycleState, { label: string; tone: 'event' | 'feature' | 'neutral' }> = {
+  upcoming: { label: '開催予定', tone: 'event' },
+  ongoing: { label: '開催中', tone: 'feature' },
+  ended: { label: '終了', tone: 'neutral' },
+  cancelled: { label: '中止', tone: 'neutral' },
+  postponed: { label: '延期', tone: 'neutral' },
+};
+
+const stateInfo = stateTextMap[event.lifecycleState];
+const reservationText =
+  event.reservationRequired === true
+    ? '要予約'
+    : event.reservationRequired === false
+      ? '予約不要'
+      : '予約条件：未公表';
+---
+
+<article class="border border-ink bg-paper p-4">
+  <a href={event.href} class="group block text-ink no-underline">
+    <div class="flex flex-wrap items-center gap-1.5">
+      {event.isPr && (
+        <span class="rounded-[2px] border border-ink bg-paper px-1.5 py-0.5 text-[11px] font-bold">
+          PR
+        </span>
+      )}
+      <Badge label={stateInfo.label} tone={stateInfo.tone} />
+      <span class="text-xs font-bold text-ink">{event.prefectureName}</span>
+      <span class="text-[11px] text-text-secondary">・{reservationText}</span>
+    </div>
+
+    <h3 class="mt-2 mb-1 text-sm leading-[1.5] font-bold text-ink group-hover:underline lg:text-base">
+      {event.title}
+    </h3>
+
+    <p class="m-0 text-xs text-ink">
+      日程：{event.dateText}
+      {event.timeText ? `（${event.timeText}）` : '（時刻：公式確認）'}
+    </p>
+    <p class="mt-0.5 mb-0 text-xs text-text-secondary">会場：{event.venueName}</p>
+    {event.brandNames.length > 0 && (
+      <p class="mt-1.5 mb-0 text-[11px] text-text-secondary">
+        参加ブランド：{event.brandNames.join(' / ')}
+      </p>
+    )}
+  </a>
+</article>
