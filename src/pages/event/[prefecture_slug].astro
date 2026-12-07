@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import EventCard from '@/components/cards/EventCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import { getPublishedSiteData, toEventCardData } from '@/lib/site-data';
+import { evaluateEventState } from '@/lib/date';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  const activePrefCodes = new Set(data.events.map((e) => e.prefecture_code));
+  return data.vocabularies.prefectures
+    .filter((p) => activePrefCodes.has(p.code))
+    .map((pref) => ({
+      params: { prefecture_slug: pref.slug },
+      props: { pref },
+    }));
+}
+
+interface Props {
+  pref: { code: string; slug: string; name: string };
+}
+
+const { pref } = Astro.props;
+const now = new Date();
+const data = getPublishedSiteData({ now });
+
+const prefEvents = data.events.filter((e) => e.prefecture_code === pref.code);
+const active = prefEvents
+  .filter((e) => evaluateEventState(e, now).showInActiveListing)
+  .map((e) => toEventCardData(e, data, now));
+const past = prefEvents
+  .filter((e) => !evaluateEventState(e, now).showInActiveListing)
+  .map((e) => toEventCardData(e, data, now));
+
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: '展示会一覧', href: '/event/' },
+  { label: `${pref.name}の展示会` },
+];
+---
+
+<BaseLayout
+  title={`${pref.name}のランドセル展示会スケジュール | rand.`}
+  description={`${pref.name}で開催予定・開催中のランドセル展示会・試着会一覧です。`}
+  canonicalPath={`/event/${pref.slug}/`}
+  currentPath="/event/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead
+      en={`EVENT / ${pref.slug.toUpperCase()}.`}
+      ja={`${pref.name}のランドセル展示会`}
+      moreHref="/event/"
+      moreLabel="全国一覧へ →"
+      class="mt-2"
+    />
+
+    {
+      active.length === 0 ? (
+        <StateNotice
+          kind="empty"
+          title={`${pref.name}で開催予定の展示会は現在ありません`}
+          description="近隣都道府県や全国の展示会一覧もご確認ください。"
+          actionLabel="全国の展示会一覧を見る"
+          actionHref="/event/"
+        />
+      ) : (
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {active.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      )
+    }
+
+    {past.length > 0 && (
+      <section class="mt-12 border-t border-border pt-8">
+        <h2 class="type-h2 mb-4 text-text-secondary">終了・中止・延期の展示会</h2>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {past.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

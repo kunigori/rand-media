@@ -1,0 +1,101 @@
+---
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+import SponsoredLayout from '@/layouts/SponsoredLayout.astro';
+import MdxBody from '@/components/mdx/MdxBody.astro';
+import {
+  getPublishedSiteData,
+  getRelatedArticles,
+  type PublishedArticle,
+} from '@/lib/site-data';
+import { formatJstDate } from '@/lib/date';
+import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo';
+import { buildCanonicalUrl, getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  return data.articles
+    .filter((a) => a.frontmatter.category === 'news')
+    .map((article) => ({
+      params: { slug: article.frontmatter.slug },
+      props: { article },
+    }));
+}
+
+interface Props {
+  article: PublishedArticle;
+}
+
+const { article } = Astro.props;
+const data = getPublishedSiteData();
+const fm = article.frontmatter;
+const authorName = data.authors.get(fm.author_id)?.name ?? 'rand.編集部';
+const sponsor = fm.sponsor_brand_id ? data.brandMap.get(fm.sponsor_brand_id) : null;
+const related = getRelatedArticles(fm, data, 4);
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: 'ニュース', href: '/news/' },
+  { label: fm.title },
+];
+
+const siteUrl = getSiteUrl();
+const canonicalUrl = buildCanonicalUrl(article.href);
+const jsonLd = [
+  buildBreadcrumbJsonLd(breadcrumbs, siteUrl),
+  buildArticleJsonLd({ article: fm, url: canonicalUrl, authorName, siteUrl }),
+];
+---
+
+{
+  fm.is_pr ? (
+    <SponsoredLayout
+      articleId={fm.article_id}
+      title={fm.title}
+      description={fm.description}
+      templateType="PR NEWS"
+      sponsorBrandId={fm.sponsor_brand_id ?? ''}
+      sponsorName={sponsor?.name ?? fm.sponsor_brand_id ?? ''}
+      campaignId={fm.campaign_id ?? ''}
+      lead={fm.description}
+      eyecatchAssetId={fm.eyecatch_asset_id ?? null}
+      eyecatchRight={fm.eyecatch_asset_id ? (data.mediaMap.get(fm.eyecatch_asset_id) ?? null) : null}
+      breadcrumbs={breadcrumbs}
+      headings={article.headings}
+      officialUrl={sponsor?.official_url ?? 'https://example.invalid'}
+      catalogUrl={sponsor?.catalog_url ?? null}
+      publishedDate={fm.published_at ? formatJstDate(fm.published_at) : ''}
+      verifiedDate={fm.verified_at ? formatJstDate(fm.verified_at) : null}
+      relatedArticles={related}
+      jsonLd={jsonLd}
+    >
+      <MdxBody
+        blocks={article.blocks}
+        siteData={data}
+        isSponsoredContext={true}
+        campaignId={fm.campaign_id ?? null}
+      />
+    </SponsoredLayout>
+  ) : (
+    <ArticleLayout
+      articleId={fm.article_id}
+      title={fm.title}
+      description={fm.description}
+      category="news"
+      publishedDate={fm.published_at ? formatJstDate(fm.published_at) : ''}
+      updatedDate={fm.updated_at ? formatJstDate(fm.updated_at) : null}
+      authorName={authorName}
+      verifiedDate={fm.verified_at ? formatJstDate(fm.verified_at) : null}
+      sourceLabel={fm.source_url ?? fm.source_ref ?? null}
+      eyecatchAssetId={fm.eyecatch_asset_id ?? null}
+      eyecatchRight={fm.eyecatch_asset_id ? (data.mediaMap.get(fm.eyecatch_asset_id) ?? null) : null}
+      lead={fm.description}
+      headings={article.headings}
+      breadcrumbs={breadcrumbs}
+      relatedArticles={related}
+      jsonLd={jsonLd}
+    >
+      <MdxBody blocks={article.blocks} siteData={data} />
+    </ArticleLayout>
+  )
+}

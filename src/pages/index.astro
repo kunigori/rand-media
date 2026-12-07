@@ -1,36 +1,99 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
-import YAML from 'yaml';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import HomeComposition from '@/components/editorial/HomeComposition.astro';
 import DynamicProbe from '@/components/dynamic/DynamicProbe.astro';
-import { homepageConfigSchema, siteConfigSchema } from '@/lib/schemas';
 import { getSiteEnv } from '@/lib/env';
+import {
+  getPublishedSiteData,
+  toArticleCardData,
+  toBrandCardData,
+  toEventCardData,
+  toHeroFeatureData,
+  toItemCardData,
+} from '@/lib/site-data';
+import { evaluateEventState } from '@/lib/date';
+import { evaluateAdPlacement } from '@/lib/content';
+import type { ActiveAdData } from '@/components/advertising/AdSlot.astro';
+import type { SnapCardData } from '@/components/cards/SnapCard.astro';
 
 export const prerender = true;
 
-let currentAdmissionYear = 2028;
-let seasonalTheme: 'default' | 'spring-pink' | 'summer-green' | 'autumn-sand' | 'winter-blue' = 'default';
-let topicsText: string | null = null;
-let topicsHref: string | null = null;
+const now = new Date();
+const data = getPublishedSiteData({ now });
+const { site, homepage } = data;
 
-try {
-  const siteRaw = fs.readFileSync(path.resolve(process.cwd(), 'src/content/editorial/site.yaml'), 'utf8');
-  const siteParsed = siteConfigSchema.safeParse(YAML.parse(siteRaw));
-  if (siteParsed.success) {
-    currentAdmissionYear = siteParsed.data.current_admission_year;
-  }
+// Resolve homepage YAML hero features (published only)
+const heroArticles = homepage.hero_article_ids
+  .map((id) => data.articleMap.get(id))
+  .filter((a): a is NonNullable<typeof a> => Boolean(a));
+const heroFeatures = (
+  heroArticles.length > 0
+    ? heroArticles
+    : data.articles.filter((a) => a.frontmatter.category === 'feature').slice(0, 3)
+).map((a) => toHeroFeatureData(a, data));
 
-  const hpRaw = fs.readFileSync(path.resolve(process.cwd(), 'src/content/editorial/homepage.yaml'), 'utf8');
-  const hpParsed = homepageConfigSchema.safeParse(YAML.parse(hpRaw));
-  if (hpParsed.success) {
-    seasonalTheme = hpParsed.data.seasonal_theme;
-    topicsText = hpParsed.data.topics_text ?? null;
-    topicsHref = hpParsed.data.topics_href ?? null;
+const newArticles = data.articles.slice(0, 8).map((a) => toArticleCardData(a, data));
+
+const editorsPick = homepage.editors_pick_article_ids
+  .map((id) => data.articleMap.get(id))
+  .filter((a): a is NonNullable<typeof a> => Boolean(a))
+  .map((a) => toArticleCardData(a, data));
+
+const snaps: SnapCardData[] = data.articles
+  .filter((a) => a.frontmatter.category === 'snap')
+  .slice(0, 4)
+  .map((a) => ({
+    id: a.frontmatter.article_id,
+    href: a.href,
+    title: a.frontmatter.title,
+    assetId: a.frontmatter.eyecatch_asset_id ?? null,
+    mediaRight: a.frontmatter.eyecatch_asset_id
+      ? (data.mediaMap.get(a.frontmatter.eyecatch_asset_id) ?? null)
+      : null,
+  }));
+
+const featuredItemsRaw = homepage.featured_item_ids
+  .map((id) => data.itemMap.get(id))
+  .filter((i): i is NonNullable<typeof i> => Boolean(i));
+const featuredItems = (featuredItemsRaw.length > 0 ? featuredItemsRaw : data.items.slice(0, 8)).map(
+  (item) => toItemCardData(item, data),
+);
+
+const featuredBrandsRaw = homepage.featured_brand_ids
+  .map((id) => data.brandMap.get(id))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+const featuredBrands = (featuredBrandsRaw.length > 0 ? featuredBrandsRaw : data.brands.slice(0, 6)).map(
+  (b) => toBrandCardData(b, data),
+);
+
+const activeEvents = data.events
+  .filter((e) => evaluateEventState(e, now).showInActiveListing)
+  .slice(0, 6)
+  .map((e) => toEventCardData(e, data, now));
+
+// Evaluate top_primary ad placement cleanly via shared evaluateAdPlacement
+let topPrimaryAd: ActiveAdData | null = null;
+const topCandidates = data.adPlacements
+  .filter((p) => p.slot_name === 'top_primary')
+  .sort((a, b) => b.priority - a.priority);
+for (const p of topCandidates) {
+  const camp = data.campaigns.get(p.campaign_id);
+  const media = p.creative_asset_id ? data.mediaMap.get(p.creative_asset_id) : null;
+  if (evaluateAdPlacement(p, camp, media, { now }).eligible && camp) {
+    const sponsor = data.brandMap.get(camp.sponsor_brand_id);
+    topPrimaryAd = {
+      campaignId: camp.campaign_id,
+      placementId: p.placement_id,
+      sponsorBrandId: camp.sponsor_brand_id,
+      sponsorName: sponsor?.name ?? camp.sponsor_brand_id,
+      title: camp.title,
+      targetUrl: p.target_url,
+      format: p.format,
+      creativeAssetId: p.creative_asset_id ?? null,
+      creativeRight: media ?? null,
+    };
+    break;
   }
-} catch {
-  // Safe defaults
 }
 
 const isNonProd = getSiteEnv() !== 'production';
@@ -41,24 +104,23 @@ const isNonProd = getSiteEnv() !== 'production';
   description="ランドセル専門WEBメディア「rand.」。親子のラン活特集・年度別ランドセル図鑑・全国展示会・体験談をお届けします。"
   canonicalPath="/"
   currentPath="/"
-  topicsText={topicsText ?? `${currentAdmissionYear}年度のラン活準備を始めよう`}
-  topicsHref={topicsHref}
+  topicsText={homepage.topics_text ?? `${site.current_admission_year}年度のラン活準備を始めよう`}
+  topicsHref={homepage.topics_href ?? `/year/${site.current_admission_year}/`}
 >
   <HomeComposition
-    seasonalTheme={seasonalTheme}
-    currentAdmissionYear={currentAdmissionYear}
-    heroFeatures={[]}
-    newArticles={[]}
-    topPrimaryAd={null}
-    snaps={[]}
-    editorsPick={[]}
-    featuredItems={[]}
-    featuredBrands={[]}
-    events={[]}
-    reviews={[]}
+    seasonalTheme={homepage.seasonal_theme}
+    currentAdmissionYear={site.current_admission_year}
+    heroFeatures={heroFeatures}
+    newArticles={newArticles}
+    topPrimaryAd={topPrimaryAd}
+    snaps={snaps}
+    editorsPick={editorsPick}
+    featuredItems={featuredItems}
+    featuredBrands={featuredBrands}
+    events={activeEvents}
+    reviews={data.reviews.slice(0, 3)}
   />
 
-  {/* Non-production runtime verification block (kept for Phase 1-A/1-C preview smoke check; removed in prod) */}
   {
     isNonProd && (
       <section class="border-t border-border bg-cream/60 py-6" aria-label="開発環境ランタイム確認">

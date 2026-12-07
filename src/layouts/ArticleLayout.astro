@@ -31,6 +31,8 @@ export interface Props {
   midAd?: ActiveAdData | null;
   endAd?: ActiveAdData | null;
   relatedArticles?: ArticleCardData[];
+  jsonLd?: Array<Record<string, unknown>>;
+  ogImage?: string | null;
   forceNoIndex?: boolean;
   footerNotice?: string | null;
 }
@@ -56,6 +58,8 @@ const {
   midAd = null,
   endAd = null,
   relatedArticles = [],
+  jsonLd = [],
+  ogImage = null,
   forceNoIndex = false,
   footerNotice = null,
 } = Astro.props;
@@ -64,6 +68,9 @@ const {
 <BaseLayout
   title={`${title} | rand.`}
   description={description}
+  ogType="article"
+  ogImage={ogImage}
+  jsonLd={jsonLd}
   forceNoIndex={forceNoIndex}
   footerNotice={footerNotice}
 >

@@ -56,6 +56,17 @@ for (const file of htmlFiles) {
   if (/CLOUDFLARE_API_TOKEN/i.test(text)) {
     errors.push(`ビルド成果物にシークレット名が含まれています: ${rel}`);
   }
+  if (isProductionBuild && /fixture-(kobo|maker|guide|pr|event|ad|camp|asset)/i.test(text)) {
+    errors.push(`本番ビルド成果物にテスト用 fixture ID が混入しています: ${rel}`);
+  }
+}
+
+const searchIndexPath = path.join(staticRoot, 'search-index.json');
+if (isProductionBuild && fs.existsSync(searchIndexPath)) {
+  const idxText = fs.readFileSync(searchIndexPath, 'utf8');
+  if (/fixture-(kobo|maker|guide|pr|event|ad|camp|asset)/i.test(idxText)) {
+    errors.push('本番 search-index.json にテスト用 fixture が混入しています');
+  }
 }
 
 if (errors.length > 0) {

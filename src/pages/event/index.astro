@@ -1,0 +1,93 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import EventCard from '@/components/cards/EventCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import { getPublishedSiteData, toEventCardData } from '@/lib/site-data';
+import { evaluateEventState } from '@/lib/date';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const now = new Date();
+const data = getPublishedSiteData({ now });
+
+const activeEvents = data.events
+  .filter((e) => evaluateEventState(e, now).showInActiveListing)
+  .map((e) => toEventCardData(e, data, now));
+
+const pastOrStoppedEvents = data.events
+  .filter((e) => !evaluateEventState(e, now).showInActiveListing)
+  .map((e) => toEventCardData(e, data, now));
+
+// Only link prefectures that actually have published events
+const activePrefCodes = new Set(data.events.map((e) => e.prefecture_code));
+const prefectures = data.vocabularies.prefectures.filter((p) => activePrefCodes.has(p.code));
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '展示会一覧' }];
+---
+
+<BaseLayout
+  title="全国ランドセル展示会スケジュール | rand."
+  description="都道府県別・開催予定日別に全国のランドセル展示会・試着会情報を確認できます。"
+  canonicalPath="/event/"
+  currentPath="/event/"
+  forceNoIndex={data.events.length === 0}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="EVENT." ja="全国ランドセル展示会" class="mt-2" />
+
+    {prefectures.length > 0 && (
+      <nav aria-label="都道府県別展示会" class="mb-6 flex flex-wrap gap-2 border-y border-border py-3">
+        {prefectures.map((pref) => (
+          <a
+            href={`/event/${pref.slug}/`}
+            class="inline-flex min-h-11 items-center rounded-[2px] border border-ink bg-paper px-3 text-xs font-bold text-ink no-underline hover:bg-event/50"
+          >
+            {pref.name}
+          </a>
+        ))}
+      </nav>
+    )}
+
+    <section aria-labelledby="active-events-heading">
+      <h2 id="active-events-heading" class="type-h2 mb-4 text-ink">
+        開催予定・開催中の展示会（{activeEvents.length}件）
+      </h2>
+      {
+        activeEvents.length === 0 ? (
+          <StateNotice
+            kind="empty"
+            title="現在、開催予定の展示会情報はありません"
+            description="メーカー公式の展示会日程が確認でき次第、順次掲載します。"
+            actionLabel="ブランド一覧を見る"
+            actionHref="/brand/"
+          />
+        ) : (
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="active-event-list">
+            {activeEvents.map((ev) => (
+              <EventCard event={ev} />
+            ))}
+          </div>
+        )
+      }
+    </section>
+
+    {pastOrStoppedEvents.length > 0 && (
+      <section aria-labelledby="past-events-heading" class="mt-12 border-t border-border pt-8">
+        <h2 id="past-events-heading" class="type-h2 mb-4 text-text-secondary">
+          終了・中止・延期の展示会（{pastOrStoppedEvents.length}件）
+        </h2>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="past-event-list">
+          {pastOrStoppedEvents.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

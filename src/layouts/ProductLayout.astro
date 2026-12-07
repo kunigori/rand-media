@@ -40,6 +40,8 @@ export interface Props {
   breadcrumbs: BreadcrumbItem[];
   reviews?: PublicReviewDTO[];
   events?: EventCardData[];
+  jsonLd?: Array<Record<string, unknown>>;
+  ogImage?: string | null;
   forceNoIndex?: boolean;
   footerNotice?: string | null;
 }
@@ -70,6 +72,8 @@ const {
   breadcrumbs,
   reviews = [],
   events = [],
+  jsonLd = [],
+  ogImage = null,
   forceNoIndex = false,
   footerNotice = null,
 } = Astro.props;
@@ -84,6 +88,8 @@ const weightDisplay =
   title={`${brandName} ${name}（${selectedYear}年度） | rand.`}
   description={description}
   canonicalPath={canonicalPath}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
   forceNoIndex={forceNoIndex}
   footerNotice={footerNotice}
 >

@@ -1,0 +1,120 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import ItemGrid from '@/components/cards/ItemGrid.astro';
+import ArticleCard from '@/components/cards/ArticleCard.astro';
+import EventCard from '@/components/cards/EventCard.astro';
+import Button from '@/components/ui/Button.astro';
+import {
+  getPublishedSiteData,
+  toArticleCardData,
+  toEventCardData,
+  toItemCardData,
+} from '@/lib/site-data';
+import { evaluateEventState } from '@/lib/date';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  const years = new Set<number>([data.site.current_admission_year]);
+  for (const item of data.items) {
+    for (const v of item.versions) years.add(v.admission_year);
+  }
+  return Array.from(years).map((year) => ({
+    params: { year: String(year) },
+    props: { targetYear: year },
+  }));
+}
+
+interface Props {
+  targetYear: number;
+}
+
+const { targetYear } = Astro.props;
+const now = new Date();
+const data = getPublishedSiteData({ now });
+
+const yearItems = data.items
+  .filter((i) => i.versions.some((v) => v.admission_year === targetYear))
+  .map((i) => toItemCardData(i, data, { requestedYear: targetYear }));
+
+const yearArticles = data.articles
+  .filter((a) => a.frontmatter.admission_year === targetYear)
+  .map((a) => toArticleCardData(a, data));
+
+const yearEvents = data.events
+  .filter(
+    (e) =>
+      (e.admission_year === targetYear || e.admission_year === null) &&
+      evaluateEventState(e, now).showInActiveListing,
+  )
+  .map((e) => toEventCardData(e, data, now));
+
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: `${targetYear}年度入学 ラン活特集` },
+];
+---
+
+<BaseLayout
+  title={`${targetYear}年度入学 ラン活まとめ（ランドセル図鑑・展示会・ガイド） | rand.`}
+  description={`${targetYear}年4月入学に向けたランドセルモデル・全国展示会・選び方ガイドをまとめています。`}
+  canonicalPath={`/year/${targetYear}/`}
+  currentPath="/item/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <section class="bg-feature py-8 lg:py-12">
+    <div class="rand-container">
+      <Breadcrumb items={breadcrumbs} />
+      <p class="mt-2 mb-1 font-display text-xs font-bold tracking-[0.06em] uppercase">
+        ADMISSION YEAR / {targetYear}
+      </p>
+      <h1 class="type-h1 text-ink">{targetYear}年度入学のラン活まとめ</h1>
+      <p class="mt-2 mb-5 max-w-[720px] text-sm leading-[1.8] text-ink/90">
+        {targetYear}年度モデルのランドセル一覧、開催予定の展示会、選び方ガイドを年度基準で整理しています。
+      </p>
+      <Button variant="primary" href={`/search/?year=${targetYear}`}>
+        {targetYear}年度モデルを条件で絞り込む →
+      </Button>
+    </div>
+  </section>
+
+  <div class="rand-container space-y-12 py-12">
+    <section aria-labelledby="year-items-heading">
+      <SectionHead
+        en={`ITEM / ${targetYear}.`}
+        ja={`${targetYear}年度ランドセル（${yearItems.length}件）`}
+        moreHref={`/search/?year=${targetYear}`}
+        moreLabel="絞り込み検索へ →"
+        headingId="year-items-heading"
+      />
+      <ItemGrid items={yearItems} emptyResetHref="/search/" />
+    </section>
+
+    {yearEvents.length > 0 && (
+      <section aria-labelledby="year-events-heading">
+        <SectionHead en="EVENT." ja="開催予定の展示会" moreHref="/event/" headingId="year-events-heading" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {yearEvents.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {yearArticles.length > 0 && (
+      <section aria-labelledby="year-articles-heading">
+        <SectionHead en="ARTICLES." ja={`${targetYear}年度向け記事・特集`} headingId="year-articles-heading" />
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+          {yearArticles.map((art) => (
+            <ArticleCard article={art} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

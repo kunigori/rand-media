@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import ArticleCard from '@/components/cards/ArticleCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import { getPublishedSiteData, toArticleCardData } from '@/lib/site-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const data = getPublishedSiteData();
+const features = data.articles
+  .filter((a) => a.frontmatter.category === 'feature' || a.frontmatter.category === 'snap')
+  .map((a) => toArticleCardData(a, data));
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '特集' }];
+---
+
+<BaseLayout
+  title="特集一覧 | rand."
+  description="親子の暮らし・通学コーデ・取材特集・ブランドストーリーをお届けします。"
+  canonicalPath="/feature/"
+  currentPath="/feature/"
+  forceNoIndex={features.length === 0}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="FEATURE." ja="特集一覧" class="mt-2" />
+
+    {
+      features.length === 0 ? (
+        <StateNotice
+          kind="empty"
+          title="公開中の特集記事を準備しています"
+          description="一次取材・許諾確認が完了した記事から順次公開します。"
+          actionLabel="トップページへ戻る"
+          actionHref="/"
+        />
+      ) : (
+        <div class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+          {features.map((art) => (
+            <ArticleCard article={art} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

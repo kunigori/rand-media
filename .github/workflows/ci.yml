@@ -22,7 +22,7 @@ jobs:
       ga4_measurement_id: ''
 
   e2e:
-    name: Playwright Smoke E2E
+    name: Playwright E2E (Preview + Fixtures)
     needs: quality
     runs-on: ubuntu-latest
     env:
@@ -30,6 +30,8 @@ jobs:
       PUBLIC_SITE_ENV: 'preview'
       PUBLIC_SITE_URL: 'https://preview.example.invalid'
       PUBLIC_GA4_MEASUREMENT_ID: ''
+      USE_TEST_FIXTURES: '1'
+      ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -46,8 +48,8 @@ jobs:
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Build preview bundle
-        run: npm run build && npm run verify:build
+      - name: Build preview bundle with isolated test fixtures
+        run: npm run build && npm run verify:build && npm run check:links
 
       - name: Run Playwright E2E tests
         run: npm run test:e2e

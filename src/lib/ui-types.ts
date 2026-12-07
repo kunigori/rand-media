@@ -1,6 +1,17 @@
 import type { EventLifecycleState } from './date';
 import type { MediaRight } from './schemas';
 
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface TocHeading {
+  id: string;
+  label: string;
+  number?: string;
+}
+
 export interface ArticleCardData {
   articleId: string;
   href: string;

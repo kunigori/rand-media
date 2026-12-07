@@ -1,0 +1,171 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import Photo from '@/components/common/Photo.astro';
+import Badge from '@/components/ui/Badge.astro';
+import CTA from '@/components/ui/CTA.astro';
+import ItemGrid from '@/components/cards/ItemGrid.astro';
+import EventCard from '@/components/cards/EventCard.astro';
+import ArticleCard from '@/components/cards/ArticleCard.astro';
+import ReviewCard from '@/components/cards/ReviewCard.astro';
+import {
+  getPublishedSiteData,
+  toArticleCardData,
+  toEventCardData,
+  toItemCardData,
+} from '@/lib/site-data';
+import { formatJstDate } from '@/lib/date';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+import type { Brand } from '@/lib/schemas';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  return data.brands.map((brand) => ({
+    params: { brand_slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: Brand;
+}
+
+const { brand } = Astro.props;
+const data = getPublishedSiteData();
+
+const brandItems = data.items
+  .filter((i) => i.brand_id === brand.brand_id)
+  .map((i) => toItemCardData(i, data));
+
+const brandEvents = data.events
+  .filter((e) => e.brand_ids.includes(brand.brand_id))
+  .map((e) => toEventCardData(e, data));
+
+const brandArticles = data.articles
+  .filter(
+    (a) =>
+      a.frontmatter.related_brand_ids.includes(brand.brand_id) ||
+      a.frontmatter.sponsor_brand_id === brand.brand_id,
+  )
+  .map((a) => toArticleCardData(a, data));
+
+const brandReviews = data.reviews.filter((r) => r.brand_id === brand.brand_id);
+
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: 'ブランド一覧', href: '/brand/' },
+  { label: brand.name },
+];
+
+const typeLabels: Record<string, string> = {
+  kobo: '工房系',
+  maker: 'メーカー系',
+  apparel: 'アパレル系',
+  other: 'その他',
+};
+---
+
+<BaseLayout
+  title={`${brand.name} のランドセル・展示会・口コミ | rand.`}
+  description={brand.story ?? `${brand.name}のランドセル一覧・価格帯・保証・展示会情報。`}
+  canonicalPath={`/brand/${brand.slug}/`}
+  currentPath="/brand/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="mt-2 bg-brand/45 p-5 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-8">
+      <div class="lg:col-span-5">
+        <Photo
+          assetId={brand.eyecatch_asset_id ?? null}
+          mediaRight={brand.eyecatch_asset_id ? (data.mediaMap.get(brand.eyecatch_asset_id) ?? null) : null}
+          ratio="4:3"
+          alt={brand.name}
+          placeholderLabel={`${brand.name} 代表写真`}
+          priority={true}
+        />
+      </div>
+      <div class="mt-4 lg:col-span-7 lg:mt-0">
+        <Badge label={typeLabels[brand.brand_type ?? 'other'] ?? 'ブランド'} tone="brand" />
+        <h1 class="type-h1 mt-2 text-ink">{brand.name}</h1>
+        {brand.story && <p class="mt-3 mb-0 text-sm leading-[1.85] text-ink">{brand.story}</p>}
+
+        <dl class="mt-4 grid grid-cols-1 gap-2 border-y border-ink/20 py-3 text-xs sm:grid-cols-2">
+          <div>
+            <dt class="font-bold text-text-secondary">価格帯目安（税込）</dt>
+            <dd class="m-0 mt-0.5 font-bold text-ink">
+              {brand.price_min && brand.price_max
+                ? `¥${brand.price_min.toLocaleString('ja-JP')}〜¥${brand.price_max.toLocaleString('ja-JP')}`
+                : '未公表'}
+            </dd>
+          </div>
+          <div>
+            <dt class="font-bold text-text-secondary">修理保証</dt>
+            <dd class="m-0 mt-0.5 text-ink">{brand.warranty_info ?? '公式サイトでご確認ください'}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {brand.official_url && (
+            <CTA brandId={brand.brand_id} type="official" href={brand.official_url} variant="primary" />
+          )}
+          {brand.catalog_url && (
+            <CTA brandId={brand.brand_id} type="catalog" href={brand.catalog_url} variant="secondary" />
+          )}
+        </div>
+
+        <p class="mt-3 mb-0 text-[11px] text-text-secondary">
+          {brand.verified_at ? `情報確認日：${formatJstDate(brand.verified_at)}` : ''}
+          {brand.source_url ? ` / 出典：公式サイト` : ''}
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-12" aria-labelledby="brand-items-heading">
+      <SectionHead
+        en="LINEUP."
+        ja={`${brand.name} の${data.site.current_admission_year}年度モデル`}
+        headingId="brand-items-heading"
+      />
+      <ItemGrid items={brandItems} emptyResetHref="/item/" />
+    </section>
+
+    {brandEvents.length > 0 && (
+      <section class="mt-12" aria-labelledby="brand-events-heading">
+        <SectionHead en="EVENT." ja={`${brand.name} の展示会`} moreHref="/event/" headingId="brand-events-heading" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {brandEvents.map((ev) => (
+            <EventCard event={ev} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {brandArticles.length > 0 && (
+      <section class="mt-12" aria-labelledby="brand-articles-heading">
+        <SectionHead en="ARTICLES." ja="関連記事・特集" headingId="brand-articles-heading" />
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+          {brandArticles.map((art) => (
+            <ArticleCard article={art} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {brandReviews.length > 0 && (
+      <section class="mt-12" aria-labelledby="brand-reviews-heading">
+        <SectionHead en="VOICE." ja="購入者・検討者の口コミ" moreHref="/voice/" headingId="brand-reviews-heading" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {brandReviews.map((rev) => (
+            <ReviewCard review={rev} brandName={brand.name} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
