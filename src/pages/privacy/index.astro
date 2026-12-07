@@ -1,0 +1,151 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'プライバシーポリシー' }];
+---
+
+<BaseLayout
+  title="プライバシーポリシー・外部送信について | rand."
+  description="rand. における個人情報の取り扱い、アクセス解析（GA4）の外部送信規律に基づく公表事項、計測オプトアウト設定、および掲載撤回手続きをご案内します。"
+  canonicalPath="/privacy/"
+  currentPath="/privacy/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-article-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="PRIVACY POLICY." ja="プライバシーポリシー・外部送信について" class="mt-2" />
+
+    <div class="prose-editorial">
+      <h2>1. 基本方針</h2>
+      <p>
+        rand.（以下「当メディア」）は、読者・保護者・お取引先さまのプライバシーを尊重し、個人情報保護法および関連法令を遵守して適切に情報を取り扱います。当メディアは初期構成として会員登録・ログイン機能を設けず、不要な個人情報を収集しません。
+      </p>
+
+      <h2>2. 外部送信規律に基づく公表事項</h2>
+      <p>
+        当メディアでは、サイト品質向上・障害監視・利用傾向の把握および広告効果測定のため、以下の外部サービスを利用する場合があります。氏名・メールアドレス・住所・自由記述テキストなどの個人特定情報（PII）は送信しません。
+      </p>
+    </div>
+
+    <div class="my-4 overflow-x-auto border border-border">
+      <table class="w-full border-collapse text-left text-xs">
+        <thead>
+          <tr class="border-b border-ink bg-cream text-ink">
+            <th class="p-3 font-bold">送信先事業者・サービス</th>
+            <th class="p-3 font-bold">送信される情報（非PII）</th>
+            <th class="p-3 font-bold">利用目的</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border bg-paper">
+          <tr>
+            <td class="p-3 font-bold text-ink align-top">Google LLC<br />（Google Analytics 4）</td>
+            <td class="p-3 text-ink align-top leading-[1.7]">
+              閲覧ページURL・リファラー・端末種別・匿名化された識別子・ページ閲覧／商品選択／広告視認およびクリック等のイベントID（自由入力検索語や個人情報は除外）
+            </td>
+            <td class="p-3 text-text-secondary align-top leading-[1.7]">
+              記事・商品図鑑の利用状況分析、広告枠の視認・クリック集計（※本番公開かつ計測同意時のみ有効）
+            </td>
+          </tr>
+          <tr>
+            <td class="p-3 font-bold text-ink align-top">Cloudflare, Inc.<br />（Cloudflare Workers / R2）</td>
+            <td class="p-3 text-ink align-top leading-[1.7]">
+              IPアドレス・リクエストヘッダ等の通信に必要な技術情報
+            </td>
+            <td class="p-3 text-text-secondary align-top leading-[1.7]">
+              高速配信・セキュリティ保護・不正アクセス防止・配信制御
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Interactive Analytics Opt-out Control -->
+    <section
+      aria-labelledby="optout-heading"
+      class="my-8 border border-ink bg-cream p-5"
+      data-analytics-consent-panel
+    >
+      <h2 id="optout-heading" class="m-0 text-base font-bold text-ink">
+        アクセス解析（GA4）の計測設定（オプトアウト）
+      </h2>
+      <p class="mt-2 mb-0 text-xs leading-[1.8] text-text-secondary">
+        このブラウザにおける当メディアのアクセス解析送信をいつでも停止（オプトアウト）または再開できます。ブラウザの Do Not Track 設定も尊重します。
+      </p>
+      <p class="mt-3 mb-3 text-xs font-bold text-ink" data-consent-status aria-live="polite">
+        現在の設定を確認中…
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-consent-btn="denied"
+          class="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-ink bg-paper px-4 text-xs font-bold text-ink hover:bg-ink hover:text-paper"
+        >
+          計測を停止する（オプトアウト）
+        </button>
+        <button
+          type="button"
+          data-consent-btn="granted"
+          class="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-border-strong bg-paper px-4 text-xs font-bold text-ink hover:bg-cream"
+        >
+          計測を許可する
+        </button>
+      </div>
+    </section>
+
+    <div class="prose-editorial">
+      <h2>3. 口コミ・アンケート・お子さまの写真の取り扱い</h2>
+      <ul>
+        <li>
+          口コミ・アンケート・スナップにご応募いただく際の同意記録および原本は、公開Webサイトとは分離した非公開領域で管理し、公開画面には匿名化・同意済みの項目のみを表示します。
+        </li>
+        <li>
+          ご本人または保護者からの掲載撤回・削除のご依頼を受けた場合は、速やかに公開停止および画像キャッシュ削除を行います。
+        </li>
+      </ul>
+
+      <h2>4. お問い合わせ・撤回窓口</h2>
+      <p>
+        個人情報の開示・訂正・削除および掲載撤回のご連絡は
+        <a href="/contact/" class="font-bold text-ink underline underline-offset-4">お問い合わせページ</a>
+        よりご連絡ください。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    import { readBrowserConsent, setBrowserConsent } from '@/lib/analytics-dom';
+
+    const statusEl = document.querySelector<HTMLElement>('[data-consent-status]');
+    const denyBtn = document.querySelector<HTMLButtonElement>('[data-consent-btn="denied"]');
+    const grantBtn = document.querySelector<HTMLButtonElement>('[data-consent-btn="granted"]');
+
+    const renderConsent = () => {
+      const state = readBrowserConsent();
+      if (statusEl) {
+        statusEl.textContent =
+          state === 'denied'
+            ? '現在の設定：計測停止中（オプトアウト済み）'
+            : '現在の設定：計測許可（本番環境のみ有効）';
+      }
+      denyBtn?.setAttribute('aria-pressed', String(state === 'denied'));
+      grantBtn?.setAttribute('aria-pressed', String(state === 'granted'));
+    };
+
+    denyBtn?.addEventListener('click', () => {
+      setBrowserConsent('denied');
+      renderConsent();
+    });
+    grantBtn?.addEventListener('click', () => {
+      setBrowserConsent('granted');
+      renderConsent();
+    });
+
+    renderConsent();
+  </script>
+</BaseLayout>

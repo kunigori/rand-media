@@ -1,0 +1,83 @@
+---
+import { AD_MANIFEST } from 'virtual:rand-ad-manifest';
+import AdSlot from './AdSlot.astro';
+import {
+  computeAdCacheSeconds,
+  fetchDeliveryBlocksFromD1,
+  resolveActiveAdForSlot,
+  type D1LikeDatabase,
+} from '@/lib/ad-runtime';
+import { getSiteEnv, shouldNoIndex } from '@/lib/env';
+import type { ActiveAdData, AdSlotId } from '@/lib/ui-types';
+
+export interface Props {
+  slotName: AdSlotId;
+  contextSponsorBrandId?: string | null;
+  fallbackTitle?: string;
+  fallbackHref?: string;
+  fallbackDescription?: string;
+  /** Non-production test-only clock override (strictly ignored in production). */
+  testNowIso?: string | null;
+  class?: string;
+}
+
+const {
+  slotName,
+  contextSponsorBrandId = null,
+  fallbackTitle,
+  fallbackHref,
+  fallbackDescription,
+  testNowIso = null,
+  class: className = '',
+} = Astro.props;
+
+const isProduction = getSiteEnv() === 'production';
+const noIndex = shouldNoIndex();
+const now = !isProduction && testNowIso ? new Date(testNowIso) : new Date();
+
+// Fail closed: check D1 delivery_blocks when DB binding is present
+let dbBinding: D1LikeDatabase | undefined;
+try {
+  const cfWorkers = await import('cloudflare:workers');
+  const rawDb = (cfWorkers.env as Record<string, unknown> | undefined)?.DB;
+  if (rawDb && typeof (rawDb as D1LikeDatabase).prepare === 'function') {
+    dbBinding = rawDb as D1LikeDatabase;
+  }
+} catch {
+  // Local Node fallback without workerd bindings
+}
+
+const blocksResult = await fetchDeliveryBlocksFromD1(dbBinding);
+let activeAd: ActiveAdData | null = null;
+if (blocksResult.ok) {
+  activeAd = resolveActiveAdForSlot(AD_MANIFEST, {
+    slotName,
+    now,
+    blocks: blocksResult.blocks,
+    contextSponsorBrandId,
+  });
+}
+
+// Never cache across start_at / end_at / expires_at boundaries; non-prod or D1 failure uses no-store
+const maxSeconds = blocksResult.ok ? computeAdCacheSeconds(AD_MANIFEST, slotName, now, 60) : 0;
+if (noIndex || maxSeconds <= 0) {
+  Astro.response.headers.set('Cache-Control', 'no-store');
+} else {
+  Astro.response.headers.set(
+    'Cache-Control',
+    `public, max-age=0, s-maxage=${maxSeconds}, must-revalidate`,
+  );
+}
+if (noIndex) {
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+}
+---
+
+<AdSlot
+  slotName={slotName}
+  activeAd={activeAd}
+  fallbackTitle={fallbackTitle}
+  fallbackHref={fallbackHref}
+  fallbackDescription={fallbackDescription}
+  class={className}
+/>

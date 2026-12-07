@@ -21,6 +21,7 @@ import BrandCard from '@/components/cards/BrandCard.astro';
 import EventCard from '@/components/cards/EventCard.astro';
 import ReviewCard from '@/components/cards/ReviewCard.astro';
 import AdSlot from '@/components/advertising/AdSlot.astro';
+import AdSlotIsland from '@/components/advertising/AdSlotIsland.astro';
 import ChapterHeading from '@/components/editorial/ChapterHeading.astro';
 import FullBleedPhoto from '@/components/editorial/FullBleedPhoto.astro';
 import PhotoCollage from '@/components/editorial/PhotoCollage.astro';
@@ -46,6 +47,7 @@ export function getStaticPaths() {
     { params: { preview: '_preview/feature' } },
     { params: { preview: '_preview/sponsored' } },
     { params: { preview: '_preview/items' } },
+    { params: { preview: '_preview/ad-slots' } },
   ];
 }
 
@@ -269,6 +271,7 @@ const colorSwatches = [
         currentAdmissionYear={2028}
         heroFeatures={fixtures.heroFeatures}
         newArticles={fixtures.newArticles}
+        useStaticAdPreview={true}
         topPrimaryAd={{
           campaignId: 'fixture-camp-active',
           placementId: 'fixture-ad-active',
@@ -313,6 +316,7 @@ const colorSwatches = [
         { id: 'sec-3', label: '展示会で実物をチェックする' },
       ]}
       showMidAd={true}
+      useStaticAdPreview={true}
       relatedArticles={fixtures.newArticles}
       forceNoIndex={true}
       footerNotice={previewNotice}
@@ -501,5 +505,77 @@ const colorSwatches = [
         <ItemGrid items={fixtures.itemCards} emptyResetHref="/_preview/items/" />
       </section>
     </ProductLayout>
+  )
+}
+
+{
+  slug === '_preview/ad-slots' && (
+    <BaseLayout
+      title="広告Server Island検証プレビュー | rand."
+      description="非公開：広告期間・競合排除・fallback・CLS検証ページ"
+      currentPath="/"
+      forceNoIndex={true}
+      footerNotice={previewNotice}
+    >
+      <div class="rand-container py-8 space-y-6">
+        <h1 class="type-h1 text-ink">広告 Server Island 配信検証（非公開）</h1>
+
+        <section data-testid="ad-case-active">
+          <h2 class="type-h3 text-ink">1. 掲載期間内（2026-12-15）</h2>
+          <AdSlotIsland
+            server:defer
+            slotName="top_primary"
+            testNowIso="2026-12-15T12:00:00+09:00"
+          >
+            <AdSlot slot="fallback" slotName="top_primary" isFallbackSkeleton={true} />
+          </AdSlotIsland>
+        </section>
+
+        <section data-testid="ad-case-before-start">
+          <h2 class="type-h3 text-ink">2. 開始前（2026-11-30 23:59:59）</h2>
+          <AdSlotIsland
+            server:defer
+            slotName="top_primary"
+            testNowIso="2026-11-30T23:59:59+09:00"
+          >
+            <AdSlot slot="fallback" slotName="top_primary" isFallbackSkeleton={true} />
+          </AdSlotIsland>
+        </section>
+
+        <section data-testid="ad-case-at-end">
+          <h2 class="type-h3 text-ink">3. 終了時刻境界（2027-01-31 23:59:59 / 終了扱い）</h2>
+          <AdSlotIsland
+            server:defer
+            slotName="top_primary"
+            testNowIso="2027-01-31T23:59:59+09:00"
+          >
+            <AdSlot slot="fallback" slotName="top_primary" isFallbackSkeleton={true} />
+          </AdSlotIsland>
+        </section>
+
+        <section data-testid="ad-case-competitor-excluded">
+          <h2 class="type-h3 text-ink">4. 競合スポンサー除外（fixture-maker-b 記事内）</h2>
+          <AdSlotIsland
+            server:defer
+            slotName="top_primary"
+            contextSponsorBrandId="fixture-maker-b"
+            testNowIso="2026-12-15T12:00:00+09:00"
+          >
+            <AdSlot slot="fallback" slotName="top_primary" isFallbackSkeleton={true} />
+          </AdSlotIsland>
+        </section>
+
+        <section data-testid="ad-case-empty-slot">
+          <h2 class="type-h3 text-ink">5. 契約なし枠（article_mid fallback）</h2>
+          <AdSlotIsland
+            server:defer
+            slotName="article_mid"
+            testNowIso="2026-12-15T12:00:00+09:00"
+          >
+            <AdSlot slot="fallback" slotName="article_mid" isFallbackSkeleton={true} />
+          </AdSlotIsland>
+        </section>
+      </div>
+    </BaseLayout>
   )
 }

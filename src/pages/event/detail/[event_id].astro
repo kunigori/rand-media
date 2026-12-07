@@ -68,7 +68,12 @@ const stateLabelMap: Record<string, string> = {
   currentPath="/event/"
   jsonLd={jsonLd}
 >
-  <div class="rand-article-container pb-16">
+  <div
+    class="rand-article-container pb-16"
+    data-view-event={event.event_id}
+    data-event-prefecture={event.prefecture_code}
+    data-event-year={event.admission_year ?? ''}
+  >
     <Breadcrumb items={breadcrumbs} />
 
     <header class="mt-2 bg-event/50 p-5 lg:p-8">

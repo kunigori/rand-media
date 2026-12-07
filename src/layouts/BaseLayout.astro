@@ -3,7 +3,7 @@ import '@/styles/global.css';
 import Header, { type NavLinkItem } from '@/components/navigation/Header.astro';
 import Navigation from '@/components/navigation/Navigation.astro';
 import Footer from '@/components/navigation/Footer.astro';
-import { buildCanonicalUrl, shouldNoIndex } from '@/lib/env';
+import { buildCanonicalUrl, getGa4MeasurementId, getSiteEnv, shouldNoIndex } from '@/lib/env';
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
@@ -80,6 +80,8 @@ try {
 }
 
 const canonicalUrl = buildCanonicalUrl(canonicalPath);
+const siteEnv = getSiteEnv();
+const ga4MeasurementId = getGa4MeasurementId();
 const effectiveRobots =
   forceNoIndex || (shouldNoIndex() && (!robotsContent || !robotsContent.includes('noindex')))
     ? 'noindex, nofollow'
@@ -107,9 +109,39 @@ const effectiveRobots =
         <script is:inline type="application/ld+json" set:html={JSON.stringify(obj)} />
       ))
     }
+    {
+      ga4MeasurementId && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4MeasurementId)}`}
+          />
+          <script
+            is:inline
+            set:html={`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              window.gtag = gtag;
+              try {
+                var optedOut = window.localStorage.getItem('rand_analytics_consent') === 'denied' || navigator.doNotTrack === '1';
+                if (!optedOut) {
+                  gtag('js', new Date());
+                  gtag('config', ${JSON.stringify(ga4MeasurementId)}, { anonymize_ip: true, allow_google_signals: false });
+                }
+              } catch (e) {}
+            `}
+          />
+        </>
+      )
+    }
     <slot name="head" />
   </head>
-  <body class="bg-paper text-ink">
+  <body
+    class="bg-paper text-ink"
+    data-site-env={siteEnv}
+    data-ga4-id={ga4MeasurementId ?? ''}
+  >
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-paper"
@@ -130,5 +162,17 @@ const effectiveRobots =
     </main>
 
     <Footer tagline={tagline} links={footerNav} notice={footerNotice} />
+
+    <script>
+      import { bootAnalyticsDom } from '@/lib/analytics-dom';
+      import type { SiteEnv } from '@/lib/env';
+
+      const body = document.body;
+      const rawEnv = body.dataset.siteEnv;
+      const siteEnv: SiteEnv =
+        rawEnv === 'production' || rawEnv === 'preview' ? rawEnv : 'local';
+      const measurementId = body.dataset.ga4Id || null;
+      bootAnalyticsDom({ siteEnv, measurementId });
+    </script>
   </body>
 </html>

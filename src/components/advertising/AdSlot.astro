@@ -1,20 +1,7 @@
 ---
 import Photo from '@/components/common/Photo.astro';
-import type { MediaRight } from '@/lib/schemas';
-
-export type AdSlotId = 'top_primary' | 'article_mid' | 'article_end' | 'event_featured';
-
-export interface ActiveAdData {
-  campaignId: string;
-  placementId: string;
-  sponsorBrandId: string;
-  sponsorName: string;
-  title: string;
-  targetUrl: string;
-  format: 'banner' | 'native';
-  creativeAssetId?: string | null;
-  creativeRight?: MediaRight | null;
-}
+import type { ActiveAdData, AdSlotId } from '@/lib/ui-types';
+export type { ActiveAdData, AdSlotId };
 
 export interface Props {
   slotName: AdSlotId;
@@ -22,6 +9,7 @@ export interface Props {
   fallbackTitle?: string;
   fallbackHref?: string;
   fallbackDescription?: string;
+  isFallbackSkeleton?: boolean;
   class?: string;
 }
 
@@ -31,19 +19,29 @@ const {
   fallbackTitle = '2028年度 ランドセル選びガイド',
   fallbackHref = '/guide/',
   fallbackDescription = '色・重さ・素材・展示会スケジュールをまとめてチェック。',
+  isFallbackSkeleton = false,
   class: className = '',
 } = Astro.props;
 
+// Fixed slot min-heights match Server Island fallback and resolved content to prevent CLS
+const slotHeightClass: Record<AdSlotId, string> = {
+  top_primary: 'min-h-[212px]',
+  article_mid: 'min-h-[296px]',
+  article_end: 'min-h-[212px]',
+  event_featured: 'min-h-[164px]',
+};
 const isBanner = activeAd ? activeAd.format === 'banner' : slotName === 'article_mid';
-const minHeightClass = isBanner ? 'min-h-[296px]' : 'min-h-[180px]';
+const minHeightClass = slotHeightClass[slotName];
 ---
 
 <aside
   aria-label={activeAd ? '広告枠' : '編集部おすすめ企画'}
   data-ad-slot={slotName}
+  data-ad-state={isFallbackSkeleton ? 'fallback' : activeAd ? 'active' : 'house'}
   data-campaign-id={activeAd?.campaignId}
   data-placement-id={activeAd?.placementId}
   data-sponsor-brand-id={activeAd?.sponsorBrandId}
+  data-creative-asset-id={activeAd?.creativeAssetId ?? undefined}
   class={`my-8 border-y border-border py-4 ${minHeightClass} flex flex-col justify-center ${className}`}
 >
   {
@@ -56,6 +54,7 @@ const minHeightClass = isBanner ? 'min-h-[296px]' : 'min-h-[180px]';
           href={activeAd.targetUrl}
           target="_blank"
           rel="sponsored noopener noreferrer"
+          data-ad-link
           class="group block text-ink no-underline"
         >
           {isBanner ? (

@@ -45,6 +45,13 @@ export function isAnalyticsEnabled(source: EnvSource = readDefaultEnv()): boolea
   return /^G-[A-Z0-9]+$/i.test(id);
 }
 
+export function getGa4MeasurementId(source: EnvSource = readDefaultEnv()): string | null {
+  if (!isAnalyticsEnabled(source)) {
+    return null;
+  }
+  return source.PUBLIC_GA4_MEASUREMENT_ID?.trim() ?? null;
+}
+
 export function getSiteUrl(source: EnvSource = readDefaultEnv()): string {
   const raw = source.PUBLIC_SITE_URL?.trim();
   if (!raw) {

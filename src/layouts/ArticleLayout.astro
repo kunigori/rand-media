@@ -6,6 +6,7 @@ import PRBadge from '@/components/ui/PRBadge.astro';
 import Photo from '@/components/common/Photo.astro';
 import TableOfContents, { type TocHeading } from '@/components/common/TableOfContents.astro';
 import AdSlot, { type ActiveAdData } from '@/components/advertising/AdSlot.astro';
+import AdSlotIsland from '@/components/advertising/AdSlotIsland.astro';
 import RelatedArticles from '@/components/common/RelatedArticles.astro';
 import type { ArticleCardData } from '@/components/cards/ArticleCard.astro';
 import type { MediaRight } from '@/lib/schemas';
@@ -30,6 +31,7 @@ export interface Props {
   showMidAd?: boolean;
   midAd?: ActiveAdData | null;
   endAd?: ActiveAdData | null;
+  useStaticAdPreview?: boolean;
   relatedArticles?: ArticleCardData[];
   jsonLd?: Array<Record<string, unknown>>;
   ogImage?: string | null;
@@ -57,6 +59,7 @@ const {
   showMidAd = false,
   midAd = null,
   endAd = null,
+  useStaticAdPreview = false,
   relatedArticles = [],
   jsonLd = [],
   ogImage = null,
@@ -74,7 +77,11 @@ const {
   forceNoIndex={forceNoIndex}
   footerNotice={footerNotice}
 >
-  <article>
+  <article
+    data-article-root
+    data-article-id={articleId}
+    data-article-category={category}
+  >
     <div class="rand-article-container">
       <Breadcrumb items={breadcrumbs} />
 
@@ -113,7 +120,16 @@ const {
         <slot />
       </div>
 
-      {showMidAd && <AdSlot slotName="article_mid" activeAd={midAd} />}
+      {
+        showMidAd &&
+          (useStaticAdPreview ? (
+            <AdSlot slotName="article_mid" activeAd={midAd} />
+          ) : (
+            <AdSlotIsland server:defer slotName="article_mid">
+              <AdSlot slot="fallback" slotName="article_mid" isFallbackSkeleton={true} />
+            </AdSlotIsland>
+          ))
+      }
 
       <slot name="after-mid" />
 
@@ -127,7 +143,15 @@ const {
         {sourceLabel && <p class="mt-0.5 mb-0">出典：{sourceLabel}</p>}
       </aside>
 
-      <AdSlot slotName="article_end" activeAd={endAd} />
+      {
+        useStaticAdPreview ? (
+          <AdSlot slotName="article_end" activeAd={endAd} />
+        ) : (
+          <AdSlotIsland server:defer slotName="article_end">
+            <AdSlot slot="fallback" slotName="article_end" isFallbackSkeleton={true} />
+          </AdSlotIsland>
+        )
+      }
     </div>
 
     {

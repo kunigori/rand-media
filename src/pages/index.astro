@@ -12,8 +12,6 @@ import {
   toItemCardData,
 } from '@/lib/site-data';
 import { evaluateEventState } from '@/lib/date';
-import { evaluateAdPlacement } from '@/lib/content';
-import type { ActiveAdData } from '@/components/advertising/AdSlot.astro';
 import type { SnapCardData } from '@/components/cards/SnapCard.astro';
 
 export const prerender = true;
@@ -71,31 +69,6 @@ const activeEvents = data.events
   .slice(0, 6)
   .map((e) => toEventCardData(e, data, now));
 
-// Evaluate top_primary ad placement cleanly via shared evaluateAdPlacement
-let topPrimaryAd: ActiveAdData | null = null;
-const topCandidates = data.adPlacements
-  .filter((p) => p.slot_name === 'top_primary')
-  .sort((a, b) => b.priority - a.priority);
-for (const p of topCandidates) {
-  const camp = data.campaigns.get(p.campaign_id);
-  const media = p.creative_asset_id ? data.mediaMap.get(p.creative_asset_id) : null;
-  if (evaluateAdPlacement(p, camp, media, { now }).eligible && camp) {
-    const sponsor = data.brandMap.get(camp.sponsor_brand_id);
-    topPrimaryAd = {
-      campaignId: camp.campaign_id,
-      placementId: p.placement_id,
-      sponsorBrandId: camp.sponsor_brand_id,
-      sponsorName: sponsor?.name ?? camp.sponsor_brand_id,
-      title: camp.title,
-      targetUrl: p.target_url,
-      format: p.format,
-      creativeAssetId: p.creative_asset_id ?? null,
-      creativeRight: media ?? null,
-    };
-    break;
-  }
-}
-
 const isNonProd = getSiteEnv() !== 'production';
 ---
 
@@ -112,7 +85,6 @@ const isNonProd = getSiteEnv() !== 'production';
     currentAdmissionYear={site.current_admission_year}
     heroFeatures={heroFeatures}
     newArticles={newArticles}
-    topPrimaryAd={topPrimaryAd}
     snaps={snaps}
     editorsPick={editorsPick}
     featuredItems={featuredItems}

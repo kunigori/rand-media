@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'お問い合わせ' }];
+---
+
+<BaseLayout
+  title="お問い合わせ・情報修正・掲載撤回窓口 | rand."
+  description="読者・保護者の方の訂正・撤回依頼、およびメーカー・ブランド担当者様の情報提供・広告掲載に関するお問い合わせ窓口をご案内します。"
+  canonicalPath="/contact/"
+  currentPath="/contact/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-article-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="CONTACT." ja="お問い合わせ・訂正・掲載撤回窓口" class="mt-2" />
+
+    <div class="border border-ink bg-cream p-5 text-sm leading-[1.9] text-ink">
+      <p class="m-0 font-bold">お問い合わせ窓口について（公開準備中）</p>
+      <p class="mt-2 mb-0 text-xs text-text-secondary">
+        外部専用フォーム（Google フォーム等）および専用メールアドレスは、本番公開前チェックリスト完了時に本ページへ正式掲載します。
+        当メディアでは個人情報の安全管理のため、ブラウザから直接データベースへ送信する独自フォームは設けていません。
+      </p>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <section id="reader" class="border border-border bg-paper p-5" aria-labelledby="reader-contact-heading">
+        <p class="m-0 font-display text-xs font-bold tracking-[0.04em] text-text-secondary">
+          FOR READERS & GUARDIANS
+        </p>
+        <h2 id="reader-contact-heading" class="mt-1 mb-2 text-lg font-bold text-ink">
+          読者・保護者の方
+        </h2>
+        <ul class="m-0 space-y-1.5 pl-4 text-xs leading-[1.8] text-ink">
+          <li>記事・商品・展示会情報の誤りに関するご指摘</li>
+          <li>口コミ・アンケート・お子さまの写真の掲載撤回／削除依頼</li>
+          <li>プライバシーポリシー・権利表記に関するお問い合わせ</li>
+        </ul>
+        <p class="mt-4 mb-0 text-xs text-text-secondary">
+          ※掲載撤回のご依頼時は、対象ページURLと該当箇所をお知らせください。確認次第、速やかに公開停止・削除手続きを行います。
+        </p>
+      </section>
+
+      <section id="business" class="border border-border bg-paper p-5" aria-labelledby="business-contact-heading">
+        <p class="m-0 font-display text-xs font-bold tracking-[0.04em] text-text-secondary">
+          FOR BRANDS & MANUFACTURERS
+        </p>
+        <h2 id="business-contact-heading" class="mt-1 mb-2 text-lg font-bold text-ink">
+          メーカー・ブランド担当者の方
+        </h2>
+        <ul class="m-0 space-y-1.5 pl-4 text-xs leading-[1.8] text-ink">
+          <li>掲載商品情報・価格・展示会日程の修正依頼・最新情報のご提供（無料）</li>
+          <li>公式写真素材のご提供・許諾範囲のご連絡</li>
+          <li>
+            <a href="/advertising/" class="font-bold text-ink underline underline-offset-4">
+              純広告・編集型タイアップ・媒体資料
+            </a>
+            に関するご相談
+          </li>
+        </ul>
+        <p class="mt-4 mb-0 text-xs text-text-secondary">
+          ※事実の修正には速やかに対応いたしますが、通常一覧の表示順や編集上の独立性に関わるご要望にはお応えできかねます。
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

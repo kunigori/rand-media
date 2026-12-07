@@ -27,7 +27,7 @@ import {
   type SiteConfig,
   type VocabulariesConfig,
 } from './schemas';
-import { evaluateEventState, formatJstDate } from './date';
+import { evaluateEventState, formatJstDate, isWithinWindow } from './date';
 import { resolveItemVariant, resolveItemVersion } from './content';
 import { parseMdxToBlocks, type MdxBlock } from './mdx-blocks';
 import { getSiteEnv } from './env';
@@ -173,6 +173,8 @@ export function getPublishedSiteData(options?: {
   const adPlacements = readYamlFiles(path.join(contentDir, 'ad_placements'), adPlacementSchema);
 
   // Published articles ONLY (draft/review/archived strictly excluded)
+  // Also exclude PR articles with post_campaign_policy: unpublish_on_end once campaign ends
+  const evalNow = options?.now ?? new Date();
   const articlesDir = path.join(contentDir, 'articles');
   const articles: PublishedArticle[] = [];
   if (fs.existsSync(articlesDir)) {
@@ -183,6 +185,16 @@ export function getPublishedSiteData(options?: {
       if (!yamlText) continue;
       const parsed = articleFrontmatterSchema.safeParse(YAML.parse(yamlText));
       if (!parsed.success || parsed.data.publication_status !== 'published') continue;
+      if (parsed.data.is_pr && parsed.data.post_campaign_policy === 'unpublish_on_end') {
+        const camp = parsed.data.campaign_id ? campaigns.get(parsed.data.campaign_id) : null;
+        if (
+          !camp ||
+          camp.status !== 'approved' ||
+          !isWithinWindow(evalNow, camp.start_at, camp.end_at)
+        ) {
+          continue;
+        }
+      }
       const { blocks, headings } = parseMdxToBlocks(raw);
       articles.push({
         frontmatter: parsed.data,
@@ -281,6 +293,7 @@ export function toItemCardData(
   if (!resolved.ok) {
     return {
       itemId: item.item_id,
+      brandId: item.brand_id,
       href: `/item/${brandSlug}/${item.slug}/`,
       brandName,
       name: item.name,
@@ -311,6 +324,7 @@ export function toItemCardData(
 
   return {
     itemId: item.item_id,
+    brandId: item.brand_id,
     href: `/item/${brandSlug}/${item.slug}/${yearQuery}`,
     brandName,
     name: item.name,
