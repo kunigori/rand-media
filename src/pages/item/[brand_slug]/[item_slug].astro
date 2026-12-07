@@ -484,6 +484,19 @@ const initialFirstVariant = initialPayload.variants[0];
           if (activeVariant) params.set('color', activeVariant.variantId);
           else params.delete('color');
           window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+
+          // Emit typed analytics view_item event for newly viewed admission_year (deduped in analytics.ts)
+          if (root.dataset.brandId && root.dataset.itemId) {
+            window.dispatchEvent(
+              new CustomEvent('rand:view-item', {
+                detail: {
+                  brandId: root.dataset.brandId,
+                  itemId: root.dataset.itemId,
+                  admissionYear: ver.admissionYear,
+                },
+              }),
+            );
+          }
         }
       };
 

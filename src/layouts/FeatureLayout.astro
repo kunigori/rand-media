@@ -60,7 +60,11 @@ const {
   forceNoIndex={forceNoIndex}
   footerNotice={footerNotice}
 >
-  <article>
+  <article
+    data-article-root
+    data-article-id={articleId}
+    data-article-category="feature"
+  >
     <div class="rand-container">
       <Breadcrumb items={breadcrumbs} />
     </div>

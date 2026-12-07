@@ -1,36 +1,15 @@
 ---
 import Photo from '@/components/common/Photo.astro';
-import type { MediaRight } from '@/lib/schemas';
-
-export interface ItemSwatch {
-  variantId: string;
-  colorName: string;
-  hex: string;
-}
-
-export interface ItemCardData {
-  itemId: string;
-  href: string;
-  brandName: string;
-  name: string;
-  admissionYear: number;
-  priceTaxIn: number | null;
-  weightGram: number | null;
-  material: string | null;
-  status: 'upcoming' | 'available' | 'sold_out' | 'discontinued' | 'unknown';
-  assetId?: string | null;
-  mediaRight?: MediaRight | null;
-  bagPreviewColor?: string;
-  swatches?: ItemSwatch[];
-  missingYearNotice?: boolean;
-}
+import type { ItemCardData, ItemSwatch } from '@/lib/ui-types';
+export type { ItemCardData, ItemSwatch };
 
 export interface Props {
   item: ItemCardData;
   variant?: 'grid' | 'inline';
+  listName?: string;
 }
 
-const { item, variant = 'grid' } = Astro.props;
+const { item, variant = 'grid', listName = variant === 'inline' ? 'article_inline' : 'item_grid' } = Astro.props;
 
 const statusLabels: Record<ItemCardData['status'], string | null> = {
   upcoming: '発売予定',
@@ -64,6 +43,11 @@ const specText = specParts.join(' / ');
     <article class="my-6 border-y border-border py-4">
       <a
         href={item.href}
+        data-select-item
+        data-item-id={item.itemId}
+        data-brand-id={item.brandId ?? ''}
+        data-admission-year={item.admissionYear}
+        data-list-name={listName}
         class="group grid grid-cols-[100px_1fr] items-center gap-3.5 text-ink no-underline"
       >
         <Photo
@@ -104,7 +88,15 @@ const specText = specParts.join(' / ');
     </article>
   ) : (
     <article class="min-w-0">
-      <a href={item.href} class="group block text-ink no-underline">
+      <a
+        href={item.href}
+        data-select-item
+        data-item-id={item.itemId}
+        data-brand-id={item.brandId ?? ''}
+        data-admission-year={item.admissionYear}
+        data-list-name={listName}
+        class="group block text-ink no-underline"
+      >
         <div class="relative">
           <Photo
             assetId={item.assetId}

@@ -1,0 +1,76 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '編集方針' }];
+---
+
+<BaseLayout
+  title="編集方針・コンテンツ品質基準 | rand."
+  description="rand. の編集独立性、一次出典・確認日の明示、未公表値の扱い、AI活用の境界、口コミ・子ども写真保護および訂正方針を定めます。"
+  canonicalPath="/editorial-policy/"
+  currentPath="/editorial-policy/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-article-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="EDITORIAL POLICY." ja="編集方針・コンテンツ品質基準" class="mt-2" />
+
+    <div class="prose-editorial">
+      <h2>1. 編集の独立性と広告との分離</h2>
+      <ul>
+        <li>
+          ランドセル・ブランド・展示会の基本情報の掲載は無料です。広告契約や協賛の有無によって、通常の一覧表示順・紹介内容・調査結果を変更しません。
+        </li>
+        <li>
+          対価や提供を受けるタイアップ記事・純広告には、記事冒頭・一覧カード・広告枠上部に「PR / 提供：ブランド名」「広告」を明記し、編集記事と明確に区別します。
+        </li>
+      </ul>
+
+      <h2>2. 一次出典・確認日・未公表値の扱い</h2>
+      <ul>
+        <li>
+          価格・重量・サイズ・素材・保証・展示会日程は、メーカー公式サイト・公式カタログ・公式回答・実取材を一次情報源とし、人間の編集責任者が照合した「情報確認日」と「出典」を明記します。
+        </li>
+        <li>
+          公式に発表されていない価格・重量・開始時刻などを推定で補完しません。未発表項目は「未公表」または「未確認」と明示します。
+        </li>
+        <li>
+          モデル年度ごとの仕様は上書きせず年度単位で履歴管理し、過去年度の仕様や終売モデルも有用な記録として保全します。
+        </li>
+      </ul>
+
+      <h2>3. AI活用の境界と人間の責任</h2>
+      <ul>
+        <li>
+          資料整理・データ構造化・検証補助にAIツールを活用する場合がありますが、事実確認、掲載許諾の確認、取材・編集判断、公開承認、訂正対応はすべて人間の責任者が行います。
+        </li>
+        <li>
+          AI生成画像を実在の商品写真・実購入者写真・実取材写真として掲載することはありません。
+        </li>
+      </ul>
+
+      <h2>4. 口コミ・調査・子どもの写真保護</h2>
+      <ul>
+        <li>
+          口コミ・スナップは、ご本人または保護者の明示的な同意を得た実体験のみを匿名化して掲載します。謝礼や商品提供がある場合はその旨を明記します。
+        </li>
+        <li>
+          お子さまの写真掲載時は、氏名・学校名・名札・位置情報（EXIF）・生活圏が特定される情報が写り込んでいないか目視確認・メタデータ削除を徹底し、保護者からの撤回依頼には速やかに公開停止・削除で対応します。
+        </li>
+      </ul>
+
+      <h2>5. 訂正・更新・メーカー様からの修正依頼</h2>
+      <p>
+        情報に誤りや変更を確認した場合は速やかに修正し、更新日を記録します。権利侵害や個人情報露出の恐れがある場合は直ちに公開を一時停止して確認します。修正・撤回のご連絡は
+        <a href="/contact/" class="font-bold text-ink underline underline-offset-4">お問い合わせページ</a>
+        よりお寄せください。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

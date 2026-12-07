@@ -4,6 +4,8 @@ import Breadcrumb from '@/components/common/Breadcrumb.astro';
 import SectionHead from '@/components/common/SectionHead.astro';
 import EventCard from '@/components/cards/EventCard.astro';
 import StateNotice from '@/components/ui/StateNotice.astro';
+import AdSlot from '@/components/advertising/AdSlot.astro';
+import AdSlotIsland from '@/components/advertising/AdSlotIsland.astro';
 import { getPublishedSiteData, toEventCardData } from '@/lib/site-data';
 import { evaluateEventState } from '@/lib/date';
 import { buildBreadcrumbJsonLd } from '@/lib/seo';
@@ -53,6 +55,24 @@ const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '展示会一覧' }];
         ))}
       </nav>
     )}
+
+    <!-- event_featured Ad Slot (Server Island dynamic gating; never alters normal event order/count) -->
+    <AdSlotIsland
+      server:defer
+      slotName="event_featured"
+      fallbackTitle="展示会の持ち物・予約のコツまとめ"
+      fallbackHref="/guide/"
+      fallbackDescription="試着で見るべきポイントと予約開始時期の目安を確認できます。"
+    >
+      <AdSlot
+        slot="fallback"
+        slotName="event_featured"
+        isFallbackSkeleton={true}
+        fallbackTitle="展示会の持ち物・予約のコツまとめ"
+        fallbackHref="/guide/"
+        fallbackDescription="試着で見るべきポイントと予約開始時期の目安を確認できます。"
+      />
+    </AdSlotIsland>
 
     <section aria-labelledby="active-events-heading">
       <h2 id="active-events-heading" class="type-h2 mb-4 text-ink">

@@ -43,6 +43,7 @@ export interface ItemSwatch {
 
 export interface ItemCardData {
   itemId: string;
+  brandId?: string;
   href: string;
   brandName: string;
   name: string;
@@ -94,4 +95,18 @@ export interface HeroFeatureData {
   placeholderLabel?: string;
   isPr?: boolean;
   sponsorName?: string | null;
+}
+
+export type AdSlotId = 'top_primary' | 'article_mid' | 'article_end' | 'event_featured';
+
+export interface ActiveAdData {
+  campaignId: string;
+  placementId: string;
+  sponsorBrandId: string;
+  sponsorName: string;
+  title: string;
+  targetUrl: string;
+  format: 'banner' | 'native';
+  creativeAssetId?: string | null;
+  creativeRight?: MediaRight | null;
 }

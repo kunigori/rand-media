@@ -206,6 +206,10 @@ const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'ランドセル絞�
       const article = document.createElement('article');
       article.className = 'min-w-0';
       article.dataset.itemId = item.itemId;
+      article.dataset.selectItem = '';
+      article.dataset.brandId = item.brandId;
+      article.dataset.admissionYear = String(item.admissionYear);
+      article.dataset.listName = 'search_results';
 
       const link = document.createElement('a');
       link.href = item.href;
@@ -311,6 +315,27 @@ const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'ランドセル絞�
         if (syncUrl) {
           const qs = serializeSearchQueryParams(state, defaultYear);
           window.history.replaceState(null, '', `${window.location.pathname}${qs}`);
+
+          // Emit filter_item with ONLY active filter key names (NEVER raw user keyword text!)
+          const activeKeys: string[] = [];
+          if (state.color) activeKeys.push('color');
+          if (state.price) activeKeys.push('price');
+          if (state.weight) activeKeys.push('weight');
+          if (state.brand) activeKeys.push('brand');
+          if (state.material) activeKeys.push('material');
+          if (state.type) activeKeys.push('type');
+          if (state.q) activeKeys.push('keyword');
+          if (state.sort && state.sort !== 'neutral') activeKeys.push('sort');
+          if (activeKeys.length > 0) {
+            window.dispatchEvent(
+              new CustomEvent('rand:filter-item', {
+                detail: {
+                  admissionYear: state.year ?? 'all',
+                  filterKeys: activeKeys,
+                },
+              }),
+            );
+          }
         }
       };
 

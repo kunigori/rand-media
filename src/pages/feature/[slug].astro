@@ -60,6 +60,13 @@ const eyecatchRight = fm.eyecatch_asset_id ? (data.mediaMap.get(fm.eyecatch_asse
       articleId={fm.article_id}
       title={fm.title}
       description={fm.description}
+      templateType={
+        fm.tags.includes('product-feature')
+          ? 'PRODUCT FEATURE'
+          : fm.tags.includes('pr-news')
+            ? 'PR NEWS'
+            : 'BRAND STORY'
+      }
       sponsorBrandId={fm.sponsor_brand_id ?? ''}
       sponsorName={sponsor?.name ?? fm.sponsor_brand_id ?? ''}
       campaignId={fm.campaign_id ?? ''}

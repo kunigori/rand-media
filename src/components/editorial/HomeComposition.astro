@@ -10,6 +10,7 @@ import BrandCard, { type BrandCardData } from '@/components/cards/BrandCard.astr
 import EventCard, { type EventCardData } from '@/components/cards/EventCard.astro';
 import ReviewCard from '@/components/cards/ReviewCard.astro';
 import AdSlot, { type ActiveAdData } from '@/components/advertising/AdSlot.astro';
+import AdSlotIsland from '@/components/advertising/AdSlotIsland.astro';
 import Button from '@/components/ui/Button.astro';
 import type { PublicReviewDTO } from '@/lib/d1';
 import type { MediaRight } from '@/lib/schemas';
@@ -33,6 +34,7 @@ export interface Props {
   heroFeatures: HeroFeatureData[];
   newArticles: ArticleCardData[];
   topPrimaryAd?: ActiveAdData | null;
+  useStaticAdPreview?: boolean;
   snaps: SnapCardData[];
   editorsPick: ArticleCardData[];
   featuredItems: ItemCardData[];
@@ -47,6 +49,7 @@ const {
   heroFeatures,
   newArticles,
   topPrimaryAd = null,
+  useStaticAdPreview = false,
   snaps,
   editorsPick,
   featuredItems,
@@ -212,15 +215,36 @@ const findTiles = [
   )
 }
 
-<!-- 4. top_primary Ad Slot / Fixed-height House Editorial Fallback -->
+<!-- 4. top_primary Ad Slot (Server Island dynamic period/rights/stop gating + CLS-safe fallback) -->
 <div class="rand-container">
-  <AdSlot
-    slotName="top_primary"
-    activeAd={topPrimaryAd}
-    fallbackTitle={`${currentAdmissionYear}年度 ラン活スタートガイド`}
-    fallbackHref="/guide/"
-    fallbackDescription="いつから動く？展示会・カタログ請求・色選びの基本をまとめました。"
-  />
+  {
+    useStaticAdPreview ? (
+      <AdSlot
+        slotName="top_primary"
+        activeAd={topPrimaryAd}
+        fallbackTitle={`${currentAdmissionYear}年度 ラン活スタートガイド`}
+        fallbackHref="/guide/"
+        fallbackDescription="いつから動く？展示会・カタログ請求・色選びの基本をまとめました。"
+      />
+    ) : (
+      <AdSlotIsland
+        server:defer
+        slotName="top_primary"
+        fallbackTitle={`${currentAdmissionYear}年度 ラン活スタートガイド`}
+        fallbackHref="/guide/"
+        fallbackDescription="いつから動く？展示会・カタログ請求・色選びの基本をまとめました。"
+      >
+        <AdSlot
+          slot="fallback"
+          slotName="top_primary"
+          isFallbackSkeleton={true}
+          fallbackTitle={`${currentAdmissionYear}年度 ラン活スタートガイド`}
+          fallbackHref="/guide/"
+          fallbackDescription="いつから動く？展示会・カタログ請求・色選びの基本をまとめました。"
+        />
+      </AdSlotIsland>
+    )
+  }
 </div>
 
 <!-- 5. RANDOSERU SNAP. (Dusty Pink surface) -->

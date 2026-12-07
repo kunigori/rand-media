@@ -95,16 +95,7 @@ async function runCli() {
   }
 
   const dynamicAllowedPrefixes = ['/api/', '/media/', '/_server-islands/'];
-  // P0 routes scheduled for Phase 1-E (policy/about/advertising)
-  const pendingPhase1eRoutes = new Set([
-    '/about/',
-    '/editorial-policy/',
-    '/advertising/',
-    '/privacy/',
-    '/contact/',
-  ]);
   const brokenInternal: string[] = [];
-  const pendingInternal = new Set<string>();
   const externalUrls = new Set<string>();
   const htmlFiles = walkHtml(staticRoot);
 
@@ -124,11 +115,7 @@ async function runCli() {
       const candidateDirect = path.join(staticRoot, clean);
       const candidateIndex = path.join(staticRoot, clean, 'index.html');
       if (!fs.existsSync(candidateDirect) && !fs.existsSync(candidateIndex)) {
-        if (pendingPhase1eRoutes.has(clean)) {
-          pendingInternal.add(clean);
-        } else {
-          brokenInternal.push(`${path.relative(staticRoot, file)} -> ${href}`);
-        }
+        brokenInternal.push(`${path.relative(staticRoot, file)} -> ${href}`);
       }
     }
   }

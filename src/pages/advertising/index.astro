@@ -1,0 +1,193 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import Button from '@/components/ui/Button.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '広告掲載・媒体資料' }];
+
+const menuItems = [
+  {
+    name: 'PR NEWS（新作・展示会告知タイアップ）',
+    template: 'PR NEWS',
+    provisionalPrice: '3〜5万円（仮価格・税別）',
+    summary: '新作発表・新色・展示会スケジュールなどの短尺公式告知記事。固定年度の商品カード・予約導線付き。',
+  },
+  {
+    name: 'BRAND STORY（工房・メーカー取材タイアップ）',
+    template: 'BRAND STORY',
+    provisionalPrice: '15〜25万円（仮価格・税別）',
+    summary: 'ブランドの思想・ものづくり・職人のこだわりを取材と写真で伝える編集型特集記事。',
+  },
+  {
+    name: 'PRODUCT FEATURE（機能・素材深掘り特集）',
+    template: 'PRODUCT FEATURE',
+    provisionalPrice: '15〜25万円（仮価格・税別）',
+    summary: '背負い心地・軽さ・素材などの仕様を構造的に伝える製品深掘り記事（実体験は実実施時のみ記載）。',
+  },
+  {
+    name: '純広告・ネイティブ広告枠（4枠）',
+    template: 'top_primary / article_mid / article_end / event_featured',
+    provisionalPrice: '要お見積り（仮設定・期間指定）',
+    summary: 'トップ・通常記事・展示会一覧の独立広告枠。掲載期間・権利・緊急停止をサーバー側で厳密管理。',
+  },
+  {
+    name: '年間ブランドパートナー契約',
+    template: '複数企画パッケージ',
+    provisionalPrice: '30〜100万円（仮価格・税別）',
+    summary: 'シーズンを通じた展示会・新作・ブランドストーリーの継続的な情報発信パッケージ。',
+  },
+];
+
+const reportMetrics = [
+  {
+    metric: '記事・特集の閲覧数 / 読了目安（article_scroll: 25/50/75/90%）',
+    definition: '対象PR記事の閲覧数および本文スクロール到達率（代理指標）',
+    note: 'プレビュー・テスト環境および計測オプトアウトユーザーは除外',
+  },
+  {
+    metric: '広告視認回数（view_ad）',
+    definition: '広告枠の面積50%以上が画面内に連続1秒以上表示された回数（1ページあたり枠・素材単位で重複排除）',
+    note: '※初期独自定義であり、業界認証指標（MRC認定等）ではありません',
+  },
+  {
+    metric: '広告クリック数（click_ad） / 広告CTR（click_ad ÷ view_ad）',
+    definition: '広告枠リンクの実クリック数（視認成立前のクリック発生時は対象差を併記）',
+    note: '広告ブロッカー・同意設定等による計測欠測の前提を明記',
+  },
+  {
+    metric: '外部送客クリック数（click_outbound）',
+    definition: '公式サイト・カタログ請求・展示会予約ページへの遷移クリック数（種別ごと）',
+    note: '※クリック数は購入・カタログ請求完了・予約完了（CV）とは異なります',
+  },
+];
+---
+
+<BaseLayout
+  title="広告掲載・媒体資料のご案内 | rand."
+  description="ランドセル専門WEBメディア「rand.」の広告メニュー・編集分離ポリシー・媒体資料ひな型・広告主向けレポート定義をご案内します。"
+  canonicalPath="/advertising/"
+  currentPath="/advertising/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-article-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="ADVERTISING." ja="広告掲載・媒体資料のご案内" class="mt-2" />
+
+    <div class="border border-ink bg-cream p-5 text-sm leading-[1.9] text-ink">
+      <p class="m-0 font-bold">基本情報の掲載は無料です・編集と広告を厳格に分離します</p>
+      <p class="mt-2 mb-0 text-xs text-text-secondary">
+        rand. は、メーカー・ブランド様との直接のお取り組み（純広告・編集型タイアップ）を収益基盤としています。
+        通常記事・ランドセル図鑑・展示会一覧・口コミの表示順や評価は、広告契約の有無によって一切変更しません。
+      </p>
+    </div>
+
+    <section class="mt-10" aria-labelledby="media-profile-heading">
+      <h2 id="media-profile-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+        1. 媒体概要（媒体資料ひな型）
+      </h2>
+      <dl class="mt-4 divide-y divide-border border-y border-border text-sm">
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">メディア名</dt>
+          <dd class="m-0 text-ink">rand.（ランド）— 親子で見つける、6年間の相棒。</dd>
+        </div>
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">主な読者層</dt>
+          <dd class="m-0 text-ink">年中〜年長のお子さまを持つ保護者・ご家族（ラン活検討層）</dd>
+        </div>
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">PV・SNS実績値</dt>
+          <dd class="m-0 text-ink">
+            <strong>公開準備中（実測値なし）</strong>
+            <span class="block text-xs text-text-secondary">
+              ※実測前の目標数値を実績として記載しません。公開後の実測値が蓄積され次第、計測期間とあわせて開示します。
+            </span>
+          </dd>
+        </div>
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">PR・関係性表記</dt>
+          <dd class="m-0 text-ink">
+            景品表示法（ステルスマーケティング規制）を遵守し、記事冒頭（ファーストビュー）・一覧カード・広告枠上部・SNS冒頭に「PR / 提供：ブランド名」「広告」を明示します。外部広告リンクには
+            <code class="font-mono text-xs">rel="sponsored noopener noreferrer"</code> を付与します。
+          </dd>
+        </div>
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">競合排除・期間制御</dt>
+          <dd class="m-0 text-ink">
+            タイアップ記事内には他社ブランドの広告枠を表示しません。掲載期間（開始・終了日時）・素材権利範囲（<code class="font-mono text-xs">ad</code>）はサーバー側で厳密に制御し、期限切れ広告を静的HTMLに残しません。
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="mt-10" aria-labelledby="menu-heading">
+      <h2 id="menu-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+        2. 広告メニュー（仮価格・ご参考）
+      </h2>
+      <p class="mt-2 text-xs text-text-secondary">
+        ※下記料金はすべて<strong>仮価格（税別・検証中の目安）</strong>です。正式な費用・スケジュール・素材許諾条件・契約終了後の記事扱い（PR表記継続公開／終了時非公開）はお問い合わせ後に個別にお見積り・書面合意いたします。
+      </p>
+
+      <div class="mt-4 space-y-3">
+        {menuItems.map((m) => (
+          <div class="border border-border bg-paper p-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="m-0 text-sm font-bold text-ink">{m.name}</h3>
+              <span class="border border-ink bg-cream px-2 py-0.5 text-xs font-bold text-ink">
+                {m.provisionalPrice}
+              </span>
+            </div>
+            <p class="mt-1 mb-0 font-mono text-[11px] text-text-secondary">形式：{m.template}</p>
+            <p class="mt-2 mb-0 text-xs leading-[1.8] text-ink">{m.summary}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="report-template-heading">
+      <h2 id="report-template-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+        3. 広告主様向けレポート項目（ひな型・指標定義）
+      </h2>
+      <p class="mt-2 text-xs leading-[1.8] text-text-secondary">
+        掲載終了後にお渡しするレポートには、対象案件の集計期間・測定条件・欠測要因を明記します。他社様の契約情報および読者の個人情報（PII）は一切含みません。
+      </p>
+
+      <div class="mt-4 overflow-x-auto border border-border">
+        <table class="w-full border-collapse text-left text-xs">
+          <thead>
+            <tr class="border-b border-ink bg-cream text-ink">
+              <th class="p-3 font-bold">レポート項目</th>
+              <th class="p-3 font-bold">計測定義</th>
+              <th class="p-3 font-bold">留意事項</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border bg-paper">
+            {reportMetrics.map((row) => (
+              <tr>
+                <td class="p-3 font-bold text-ink align-top">{row.metric}</td>
+                <td class="p-3 text-ink align-top leading-[1.7]">{row.definition}</td>
+                <td class="p-3 text-text-secondary align-top leading-[1.7]">{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="mt-10 border border-ink bg-feature/40 p-6 text-center">
+      <p class="m-0 text-sm font-bold text-ink">
+        媒体資料のご請求・タイアップ／純広告のご相談
+      </p>
+      <p class="mt-2 mb-4 text-xs text-text-secondary">
+        基本情報の無料掲載・展示会情報のご提供についても同じ窓口より承ります。
+      </p>
+      <Button variant="primary" href="/contact/#business">
+        お問い合わせ窓口を見る →
+      </Button>
+    </div>
+  </div>
+</BaseLayout>

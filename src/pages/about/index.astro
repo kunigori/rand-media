@@ -1,0 +1,84 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '運営者情報' }];
+---
+
+<BaseLayout
+  title="運営者情報・rand.について | rand."
+  description="ランドセル専門WEBメディア「rand.」のコンセプト・運営体制・公式SNS・関連ポリシーをご案内します。"
+  canonicalPath="/about/"
+  currentPath="/about/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-article-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="ABOUT." ja="rand. について・運営者情報" class="mt-2" />
+
+    <section class="prose-editorial">
+      <p>
+        <strong>rand.（ランド）</strong>は、「親子で見つける、6年間の相棒。」をテーマにしたランドセル専門WEBメディアです。
+        たくさんの選択肢がある「ラン活」を、焦りや比較疲れではなく、親子で楽しむ思い出の時間にするために、一次情報に基づいた正確な商品・展示会情報と、暮らしの目線に寄り添った特集をお届けします。
+      </p>
+    </section>
+
+    <section class="mt-8" aria-labelledby="operator-info-heading">
+      <h2 id="operator-info-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+        運営概要
+      </h2>
+      <dl class="mt-4 divide-y divide-border border-y border-border text-sm">
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">メディア名</dt>
+          <dd class="m-0 font-display text-lg font-extrabold tracking-[-0.04em] text-ink">rand.</dd>
+        </div>
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">運営主体</dt>
+          <dd class="m-0 text-ink">rand. 編集部（個人運営メディア）</dd>
+        </div>
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">運営方針</dt>
+          <dd class="m-0 text-ink">
+            すべての事実確認・掲載許諾確認・公開承認・お問い合わせ対応を人間の運営責任者が実施しています（資料整理・検証補助にAIツールを活用）。詳細は
+            <a href="/editorial-policy/" class="font-bold text-ink underline underline-offset-4">
+              編集方針
+            </a>
+            をご覧ください。
+          </dd>
+        </div>
+        <div class="grid grid-cols-[130px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+          <dt class="font-bold text-text-secondary">お問い合わせ</dt>
+          <dd class="m-0 text-ink">
+            <a href="/contact/" class="font-bold text-ink underline underline-offset-4">
+              お問い合わせページ
+            </a>
+            よりご連絡ください。
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="sns" class="mt-10 scroll-mt-20" aria-labelledby="sns-heading">
+      <h2 id="sns-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+        公式SNS・お知らせチャネル
+      </h2>
+      <p class="mt-2 text-sm leading-[1.8] text-text-secondary">
+        公式アカウント（Instagram / Threads / LINE）は本番公開にあわせて順次運用を開始します。アカウント開設後、本ページおよびトップページに公式リンクを掲載します。
+      </p>
+    </section>
+
+    <nav aria-label="関連ポリシー" class="mt-10 border-t border-border pt-6">
+      <ul class="m-0 flex flex-wrap gap-4 list-none p-0 text-sm font-bold">
+        <li><a href="/editorial-policy/" class="text-ink underline underline-offset-4">編集方針 →</a></li>
+        <li><a href="/advertising/" class="text-ink underline underline-offset-4">広告掲載・媒体資料 →</a></li>
+        <li><a href="/privacy/" class="text-ink underline underline-offset-4">プライバシーポリシー →</a></li>
+        <li><a href="/contact/" class="text-ink underline underline-offset-4">お問い合わせ →</a></li>
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>

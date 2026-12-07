@@ -76,7 +76,7 @@ const typeLabels: Record<string, string> = {
   currentPath="/brand/"
   jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
 >
-  <div class="rand-container pb-16">
+  <div class="rand-container pb-16" data-view-brand={brand.brand_id}>
     <Breadcrumb items={breadcrumbs} />
 
     <section class="mt-2 bg-brand/45 p-5 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-8">
