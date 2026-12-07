@@ -2,7 +2,7 @@
 
 正本参照: [OPERATIONS_PLAYBOOK.md](OPERATIONS_PLAYBOOK.md) §7〜8 / [BUILD_PROMPTS.md](BUILD_PROMPTS.md) §9〜10 / [MASTER_SPEC.md](MASTER_SPEC.md) §5, §8〜9
 
-> **Phase 0 注記**: 本書は Phase 0 時点の設計・責務・手順骨格です。実際の実行コマンド、確認URL、本番リソースID、復旧演習の結果は Phase 1-A〜1-F の実装・検証を通じて追記し、未実装コマンドが存在すると仮定しません。
+> **Phase 1-F 更新（2026-12-07）**: T01〜T15 の自動検証・実運用リハーサル（T15）・D1 `delivery_blocks` によるロールバック耐性復旧演習（T13）・公開安全性監査（`npm run audit:release`）を完了しました。公開可否判定と本番公開前の人間チェックリストは [release-readiness-phase-1f.md](release-readiness-phase-1f.md) を参照してください。
 
 ---
 

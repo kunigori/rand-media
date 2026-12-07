@@ -2,7 +2,7 @@
 
 ランドセル専門WEBメディア **「rand.」**（親子で見つける、6年間の相棒。）のリポジトリです。
 
-> **現在のステータス**: Phase 1-E（広告4枠の Server Islands 動的期間/権利/停止制御・型付き GA4 計測・媒体資料/運営/編集方針/プライバシー/お問い合わせページ）実装完了・PRレビュー待ち。Phase 1-F（実運用試験・公開判定）および本番デプロイは未着手です。
+> **現在のステータス**: Phase 1-F（実運用リハーサル・復旧演習・公開安全性監査・公開可否判定レポート）完了・PRレビュー待ち。技術・検証基盤は全受入テスト（T01〜T15）合格済み。本番デプロイは実コンテンツ投入・外部環境整備および運営者の明示承認後に実施します。
 
 ---
 
@@ -45,8 +45,8 @@
 | **Phase 1-B** | コンテンツ・画像権利（R2）・D1/UGC データ基盤と厳格バリデーション | 完了 (`main` マージ済み) |
 | **Phase 1-C** | Editorial Pop デザインシステム・主要レイアウト・非公開デザインプレビュー | 完了 (`main` マージ済み) |
 | **Phase 1-D** | 全 P0 URL・年度切替・静的検索・展示会・回遊・SEO 実装 | 完了 (`main` マージ済み) |
-| **Phase 1-E** | 広告4枠・Server Islands 期間制御・GA4計測・媒体資料/運営ページ | 実装完了（PRレビュー待ち） |
-| **Phase 1-F** | 実運用試験・復旧演習・公開可否判定（人間承認後に本番公開） | 未着手 |
+| **Phase 1-E** | 広告4枠・Server Islands 期間制御・GA4計測・媒体資料/運営ページ | 完了 (`main` マージ済み) |
+| **Phase 1-F** | 実運用試験・復旧演習・公開可否判定（人間承認後に本番公開） | 検証完了・公開判定レポート作成済み（本番公開は人間承認待ち） |
 
 ---
 
@@ -61,7 +61,8 @@
 | `npm run test:unit` | Vitest 単体テスト（日時境界・権利・年度・広告・D1/UGC・異常系） | 実装・検証済み |
 | `npm run build` | Astro + Cloudflare Workers Static Assets ビルド | 実装・検証済み |
 | `npm run verify:build` | ビルド成果物・非公開混入検証 | 実装・検証済み |
-| `npm run release` | `validate:content` → `check` → `test:unit` → `build` → `verify:build` 一括品質ゲート | 実装・検証済み |
+| `npm run audit:release` | 公開安全性監査（秘密鍵/PII/fixture/sitemap/非本番gtag混入検査・サイズ計測） | 実装・検証済み |
+| `npm run release` | `validate:content` → `check` → `test:unit` → `build` → `verify:build` → `audit:release` 一括品質ゲート | 実装・検証済み |
 | `npm run preview` | ローカル Cloudflare Workers (`wrangler dev`) プレビュー起動 | 実装・検証済み |
 | `npm run test:e2e` | Playwright ブラウザ・Workers API・405・配信ゲート検証 | 実装・検証済み |
 | `npm run check:links` | ビルド成果物の内部リンク検査（`-- --check-external` で外部再試行・403/429要確認分類） | 実装・検証済み |
