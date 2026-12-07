@@ -56,10 +56,10 @@ test.describe('Phase 1-A minimal site & Workers runtime smoke tests', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('serves dynamic /api/health endpoint via Cloudflare Workers with no-store and noindex', async ({
+  test('serves dynamic /api/health/ endpoint via Cloudflare Workers with no-store and noindex', async ({
     request,
   }) => {
-    const res = await request.get('/api/health');
+    const res = await request.get('/api/health/');
     expect(res.status()).toBe(200);
     expect(res.headers()['cache-control']).toContain('no-store');
     expect(res.headers()['x-robots-tag']).toBe('noindex, nofollow');
@@ -69,6 +69,18 @@ test.describe('Phase 1-A minimal site & Workers runtime smoke tests', () => {
     expect(json.service).toBe('rand-media');
     expect(json.runtime).toBe('cloudflare-workers');
     expect(json.analyticsEnabled).toBe(false);
+  });
+
+  test('disables direct review submission API (/api/reviews/) with 405 in Phase 1 and fails closed on gated /media/', async ({
+    request,
+  }) => {
+    const reviewPost = await request.post('/api/reviews/', { data: { pros: 'test' } });
+    expect(reviewPost.status()).toBe(405);
+    expect(reviewPost.headers()['cache-control']).toContain('no-store');
+
+    const mediaRes = await request.get('/media/unknown-asset/768-webp/');
+    expect(mediaRes.status()).toBe(404);
+    expect(mediaRes.headers()['cache-control']).toContain('no-store');
   });
 
   test('returns 404 page for unknown route', async ({ page }) => {

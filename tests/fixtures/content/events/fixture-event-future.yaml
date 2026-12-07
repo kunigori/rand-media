@@ -1,0 +1,22 @@
+event_id: fixture-event-future
+title: 架空工房A 2028年度 東京展示会（未来・時刻未公表）
+publication_status: published
+admission_year: 2028
+prefecture_code: "13"
+prefecture_slug: tokyo
+venue_name: 架空展示ホール東京
+address: 東京都渋谷区テスト1-2-3
+start_date: "2027-03-20"
+end_date: "2027-03-21"
+start_at: null
+end_at: null
+status: scheduled
+reservation_required: true
+reservation_url: https://example.invalid/events/tokyo-2027
+official_url: https://example.invalid/kobo-a/events
+brand_ids:
+  - fixture-kobo-a
+source_url: https://example.invalid/kobo-a/events
+source_type: official_website
+verified_at: "2026-12-01T10:00:00+09:00"
+verified_by: human-editor-01

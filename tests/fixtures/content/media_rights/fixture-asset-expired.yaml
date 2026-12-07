@@ -1,0 +1,26 @@
+asset_id: fixture-asset-expired
+r2_key: originals/fixture-asset-expired.jpg
+public_variants:
+  - width: 768
+    format: webp
+    key: variants/fixture-asset-expired/768.webp
+    delivery_mode: gated_worker
+alt: テスト用期限切れ画像
+width: 1200
+height: 900
+focal_point:
+  x: 0.5
+  y: 0.5
+source_type: official
+permission_status: approved
+allowed_scope:
+  - web
+rights_holder_ref: holder-kobo-a
+consent_evidence_ref: ev-2026-0003
+guardian_consent_required: false
+guardian_consent_confirmed: false
+crop_allowed: false
+edit_allowed: false
+starts_at: "2026-01-01T00:00:00+09:00"
+expires_at: "2026-11-30T23:59:59+09:00"
+revoked_at: null

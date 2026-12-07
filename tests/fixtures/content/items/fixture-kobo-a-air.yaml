@@ -1,0 +1,51 @@
+item_id: fixture-kobo-a-air
+brand_id: fixture-kobo-a
+slug: air
+name: エアーモデル（架空）
+publication_status: published
+successor_item_id: null
+updated_at: "2026-12-01T10:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 59000
+    weight_gram: 1120
+    material: 人工皮革
+    inner_size:
+      width_mm: 235
+      height_mm: 310
+      depth_mm: 120
+    type: full-cover
+    status: discontinued
+    official_url: https://example.invalid/kobo-a/2027/air
+    source_url: https://example.invalid/kobo-a/2027/catalog
+    source_type: official_website
+    verified_at: "2026-04-01T10:00:00+09:00"
+    verified_by: human-editor-01
+    variants:
+      - variant_id: navy
+        color_category: navy
+        color_name: ネイビー
+        asset_id: fixture-asset-approved-web
+        price_tax_in: null
+        weight_gram: null
+        status: null
+  - admission_year: 2028
+    price_tax_in: 62000
+    weight_gram: null
+    material: 人工皮革
+    inner_size: null
+    type: full-cover
+    status: upcoming
+    official_url: https://example.invalid/kobo-a/2028/air
+    source_url: https://example.invalid/kobo-a/2028/catalog
+    source_type: manufacturer_material
+    verified_at: "2026-12-01T10:00:00+09:00"
+    verified_by: human-editor-01
+    variants:
+      - variant_id: lavender
+        color_category: purple
+        color_name: ラベンダー
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null

@@ -1,0 +1,26 @@
+asset_id: fixture-asset-revoked
+r2_key: originals/fixture-asset-revoked.jpg
+public_variants:
+  - width: 768
+    format: webp
+    key: variants/fixture-asset-revoked/768.webp
+    delivery_mode: gated_worker
+alt: テスト用撤回済み画像
+width: 1200
+height: 900
+focal_point:
+  x: 0.5
+  y: 0.5
+source_type: ugc
+permission_status: revoked
+allowed_scope:
+  - web
+rights_holder_ref: ugc-family-002
+consent_evidence_ref: consent-ugc-2026-002
+guardian_consent_required: true
+guardian_consent_confirmed: true
+crop_allowed: false
+edit_allowed: false
+starts_at: "2026-01-01T00:00:00+09:00"
+expires_at: "2027-01-01T00:00:00+09:00"
+revoked_at: "2026-12-05T12:00:00+09:00"

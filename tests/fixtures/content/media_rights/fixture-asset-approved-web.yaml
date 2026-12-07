@@ -1,0 +1,31 @@
+asset_id: fixture-asset-approved-web
+r2_key: originals/fixture-asset-approved-web.jpg
+public_variants:
+  - width: 768
+    format: webp
+    key: variants/fixture-asset-approved-web/768.webp
+    delivery_mode: public_r2
+  - width: 1200
+    format: webp
+    key: variants/fixture-asset-approved-web/1200.webp
+    delivery_mode: public_r2
+alt: テスト用承認済みランドセル画像
+width: 1200
+height: 900
+focal_point:
+  x: 0.5
+  y: 0.5
+source_type: official
+permission_status: approved
+allowed_scope:
+  - web
+  - sns
+rights_holder_ref: holder-kobo-a
+consent_evidence_ref: ev-2026-0001
+guardian_consent_required: false
+guardian_consent_confirmed: false
+crop_allowed: false
+edit_allowed: false
+starts_at: null
+expires_at: null
+revoked_at: null

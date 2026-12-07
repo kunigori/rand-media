@@ -64,7 +64,7 @@ jobs:
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
-          TARGET="${{ vars.PREVIEW_SITE_URL }}/api/health"
+          TARGET="${{ vars.PREVIEW_SITE_URL }}/api/health/"
           if [ -n "${CF_ACCESS_CLIENT_ID}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET}" ]; then
             curl --fail --silent --show-error \
               -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}" \

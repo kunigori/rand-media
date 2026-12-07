@@ -1,0 +1,22 @@
+event_id: fixture-event-ended
+title: 架空メーカーB 先行試着会 愛知（終了）
+publication_status: published
+admission_year: 2028
+prefecture_code: "23"
+prefecture_slug: aichi
+venue_name: 架空ギャラリー名古屋
+address: 愛知県名古屋市テスト7-8-9
+start_date: "2026-11-01"
+end_date: "2026-11-02"
+start_at: "2026-11-01T10:00:00+09:00"
+end_at: "2026-11-02T16:30:00+09:00"
+status: completed
+reservation_required: false
+reservation_url: null
+official_url: https://example.invalid/events/aichi-2026
+brand_ids:
+  - fixture-maker-b
+source_url: https://example.invalid/events/aichi-2026
+source_type: official_website
+verified_at: "2026-10-15T10:00:00+09:00"
+verified_by: human-editor-01
