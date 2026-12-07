@@ -1,0 +1,26 @@
+asset_id: fixture-asset-ugc-approved
+r2_key: originals/fixture-asset-ugc-approved.jpg
+public_variants:
+  - width: 768
+    format: webp
+    key: variants/fixture-asset-ugc-approved/768.webp
+    delivery_mode: gated_worker
+alt: テスト用UGC親子スナップ
+width: 1200
+height: 1600
+focal_point:
+  x: 0.5
+  y: 0.35
+source_type: ugc
+permission_status: approved
+allowed_scope:
+  - web
+rights_holder_ref: ugc-family-001
+consent_evidence_ref: consent-ugc-2026-001
+guardian_consent_required: true
+guardian_consent_confirmed: true
+crop_allowed: true
+edit_allowed: false
+starts_at: "2026-12-01T00:00:00+09:00"
+expires_at: "2027-12-01T00:00:00+09:00"
+revoked_at: null

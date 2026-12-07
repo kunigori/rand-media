@@ -8,7 +8,12 @@
   "preview_urls": false,
   "assets": {
     "binding": "ASSETS",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/api/*",
+      "/media/*",
+      "/_server-islands/*"
+    ]
   },
   "observability": {
     "enabled": true

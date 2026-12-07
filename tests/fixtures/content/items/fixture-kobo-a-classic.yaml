@@ -1,0 +1,74 @@
+item_id: fixture-kobo-a-classic
+brand_id: fixture-kobo-a
+slug: classic
+name: クラシックモデル（架空）
+publication_status: published
+successor_item_id: null
+updated_at: "2026-12-01T10:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 66000
+    weight_gram: 1320
+    material: 牛革
+    inner_size:
+      width_mm: 233
+      height_mm: 308
+      depth_mm: 118
+    type: full-cover
+    warranty_info: null
+    release_date: "2026-02-01"
+    status: sold_out
+    official_url: https://example.invalid/kobo-a/2027/classic
+    source_url: https://example.invalid/kobo-a/2027/catalog
+    source_type: official_website
+    verified_at: "2026-03-01T10:00:00+09:00"
+    verified_by: human-editor-01
+    variants:
+      - variant_id: camel
+        color_category: brown
+        color_name: キャメル
+        asset_id: fixture-asset-approved-web
+        price_tax_in: null
+        weight_gram: null
+        status: null
+  - admission_year: 2028
+    price_tax_in: 69000
+    weight_gram: 1290
+    material: 牛革
+    inner_size:
+      width_mm: 235
+      height_mm: 310
+      depth_mm: 120
+    type: full-cover
+    warranty_info: null
+    release_date: "2027-02-01"
+    status: available
+    official_url: https://example.invalid/kobo-a/2028/classic
+    source_url: https://example.invalid/kobo-a/2028/catalog
+    source_type: official_website
+    verified_at: "2026-12-01T10:00:00+09:00"
+    verified_by: human-editor-01
+    variants:
+      - variant_id: camel
+        color_category: brown
+        color_name: キャメル
+        asset_id: fixture-asset-approved-web
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: limited-black
+        color_category: black
+        color_name: 限定ブラック
+        asset_id: fixture-asset-approved-web
+        price_tax_in: 74000
+        weight_gram: 1310
+        status: upcoming
+      - variant_id: special-undisclosed
+        color_category: green
+        color_name: 先行予定グリーン
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        price_undisclosed: true
+        weight_undisclosed: true
+        status: upcoming

@@ -1,0 +1,38 @@
+item_id: fixture-maker-b-light
+brand_id: fixture-maker-b
+slug: light
+name: ライトモデル（架空）
+publication_status: published
+successor_item_id: null
+updated_at: "2026-12-01T10:00:00+09:00"
+versions:
+  - admission_year: 2028
+    price_tax_in: 58000
+    weight_gram: 1090
+    material: 人工皮革
+    inner_size:
+      width_mm: 235
+      height_mm: 310
+      depth_mm: 125
+    type: full-cover
+    status: available
+    official_url: https://example.invalid/maker-b/2028/light
+    source_url: https://example.invalid/maker-b/2028/catalog
+    source_type: official_website
+    verified_at: "2026-12-01T10:00:00+09:00"
+    verified_by: human-editor-01
+    variants:
+      - variant_id: pink
+        color_category: pink
+        color_name: ローズピンク
+        asset_id: fixture-asset-approved-web
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: blue
+        color_category: blue
+        color_name: サックスブルー
+        asset_id: fixture-asset-approved-web
+        price_tax_in: null
+        weight_gram: null
+        status: null

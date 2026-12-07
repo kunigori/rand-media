@@ -1,0 +1,22 @@
+primary:
+  - label: 特集
+    href: /feature/
+  - label: ランドセル
+    href: /item/
+  - label: ブランド
+    href: /brand/
+  - label: 展示会
+    href: /event/
+  - label: 口コミ
+    href: /voice/
+footer:
+  - label: 運営者情報
+    href: /about/
+  - label: 編集方針
+    href: /editorial-policy/
+  - label: 広告掲載
+    href: /advertising/
+  - label: プライバシーポリシー
+    href: /privacy/
+  - label: お問い合わせ
+    href: /contact/

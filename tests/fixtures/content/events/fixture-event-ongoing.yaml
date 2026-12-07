@@ -1,0 +1,23 @@
+event_id: fixture-event-ongoing
+title: 架空合同ランドセル展示会 大阪（開催中）
+publication_status: published
+admission_year: 2028
+prefecture_code: "27"
+prefecture_slug: osaka
+venue_name: 架空メッセ大阪
+address: 大阪府大阪市テスト4-5-6
+start_date: "2026-12-06"
+end_date: "2026-12-08"
+start_at: "2026-12-06T10:00:00+09:00"
+end_at: "2026-12-08T17:00:00+09:00"
+status: scheduled
+reservation_required: null
+reservation_url: null
+official_url: https://example.invalid/events/osaka-2026
+brand_ids:
+  - fixture-kobo-a
+  - fixture-maker-b
+source_url: https://example.invalid/events/osaka-2026
+source_type: official_website
+verified_at: "2026-12-01T10:00:00+09:00"
+verified_by: human-editor-01

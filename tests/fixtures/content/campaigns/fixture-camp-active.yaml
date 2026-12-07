@@ -1,0 +1,8 @@
+campaign_id: fixture-camp-active
+sponsor_brand_id: fixture-kobo-a
+title: 架空工房A 2028年度 春タイアップキャンペーン
+status: approved
+start_at: "2026-12-01T00:00:00+09:00"
+end_at: "2027-01-31T23:59:59+09:00"
+related_article_ids:
+  - fixture-pr-kobo-a

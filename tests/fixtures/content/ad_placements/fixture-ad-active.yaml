@@ -1,0 +1,12 @@
+placement_id: fixture-ad-active
+campaign_id: fixture-camp-active
+slot_name: top_primary
+creative_asset_id: fixture-asset-approved-ad
+article_id: fixture-pr-kobo-a
+target_url: https://example.invalid/kobo-a/campaign
+utm_campaign: fixture-spring-2028
+start_at: "2026-12-01T00:00:00+09:00"
+end_at: "2027-01-31T23:59:59+09:00"
+priority: 100
+format: native
+status: active

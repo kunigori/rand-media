@@ -1,0 +1,4 @@
+review_id,brand_id,item_id,admission_year,model_year,rating_overall,pros,cons,deciding_factor,reviewer_attribute,review_type,usage_months,is_incentivized,photo_asset_ids,approval_status,consent_at,consent_version,approved_at,withdrawn_at
+fixture-rev-approved,fixture-kobo-a,fixture-kobo-a-classic,2028,2028,5,"背負いやすく色が落ち着いている","少し重めに感じた","子どもがキャメルを気に入った","2028年入学予定・保護者",purchase,0,false,"[""fixture-asset-ugc-approved""]",approved,2026-12-01T09:00:00+09:00,v1.0,2026-12-02T10:00:00+09:00,
+fixture-rev-pending,fixture-maker-b,fixture-maker-b-light,2028,2028,4,"とても軽くて扱いやすい","収納は標準的","軽さ重視で選んだ","2028年入学予定・保護者",purchase,0,false,"[]",pending,2026-12-01T09:00:00+09:00,v1.0,,
+fixture-rev-withdrawn,fixture-kobo-a,fixture-kobo-a-classic,2027,2027,4,"質感が良い","納期が早めだった","工房の雰囲気が良かった","2027年入学・保護者",usage,6,false,"[]",withdrawn,2026-04-01T09:00:00+09:00,v1.0,2026-04-02T10:00:00+09:00,2026-12-05T12:00:00+09:00

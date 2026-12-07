@@ -199,9 +199,16 @@ UGC原本・同意書・PII は Git に保存しない。番号付き migration 
 
 ## 5. MDX 許可コンポーネント契約と CI バリデーション
 
-- **MDX AST 検証（`scripts/validate-content.ts`）**:
+- **実装ファイル（Phase 1-B 完了）**:
+  - スキーマ定義: `src/lib/schemas.ts`（Zod 4）、Astro 接続: `src/content.config.ts`
+  - 横断バリデータ & MDX AST 検証: `src/lib/validator.ts` / `scripts/validate-content.ts`
+  - 日時・権利・年度/広告・D1 共通関数: `src/lib/date.ts`, `src/lib/media.ts`, `src/lib/content.ts`, `src/lib/d1.ts`
+  - 期限付き/UGC 画像配信ゲート: `src/pages/media/[assetId]/[variant].ts`（URL形式 `/media/{assetId}/{width}-{format}/`、`trailingSlash: 'always'` 整合、fail closed）
+  - Phase 1 無効化済み投稿 API スタブ: `src/pages/api/reviews.ts`（HTTP 405）
+  - D1 マイグレーション: `db/migrations/0001_init.sql`
+- **MDX AST 検証（`unified` + `remark-parse` + `remark-mdx` + `remark-frontmatter`）**:
   - **許可コンポーネントのみ使用可**: `Photo`, `ItemCard`, `BrandCard`, `EventCard`, `SnapGallery`, `ComparisonTable`, `CTA`, `FeatureHero`, `FeatureIndex`, `ChapterHeading`, `FullBleedPhoto`, `PhotoCollage`, `InterviewQuote`, `ProfileCard`, `FeatureCTA`。
-  - **禁止**: 生 `<img>`、外部直リンク画像、`<script>`、`<iframe>`、raw HTML、動的式による `assetId` / `itemId` 生成（リテラル参照のみ許可）。
+  - **禁止**: 生 `<img>`、Markdown 画像 `![]()`、`<script>`、`<iframe>`、raw HTML、`import`/`export`、動的式による `assetId` / `itemId` 生成（リテラル参照のみ許可）。
 - **公開ゲート判定**:
   - **新規・変更された公開コンテンツ**での未許諾・期限切れ・scope 不一致・参照切れ・必須項目欠落は **CI エラー（マージ・デプロイ阻止）**。
   - **既公開コンテンツの自然期限切れ**は、配信側ゲートによる強制非表示・代替表示＋警告通知とし、無関係な緊急修正や停止を妨げない。

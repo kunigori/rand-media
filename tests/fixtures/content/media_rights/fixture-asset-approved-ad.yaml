@@ -1,0 +1,27 @@
+asset_id: fixture-asset-approved-ad
+r2_key: originals/fixture-asset-approved-ad.jpg
+public_variants:
+  - width: 768
+    format: webp
+    key: variants/fixture-asset-approved-ad/768.webp
+    delivery_mode: gated_worker
+alt: 架空工房A タイアップ広告クリエイティブ
+width: 1200
+height: 675
+focal_point:
+  x: 0.5
+  y: 0.5
+source_type: official
+permission_status: approved
+allowed_scope:
+  - web
+  - ad
+rights_holder_ref: holder-kobo-a
+consent_evidence_ref: ev-2026-0002
+guardian_consent_required: false
+guardian_consent_confirmed: false
+crop_allowed: false
+edit_allowed: false
+starts_at: "2026-12-01T00:00:00+09:00"
+expires_at: "2027-02-01T00:00:00+09:00"
+revoked_at: null

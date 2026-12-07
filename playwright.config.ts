@@ -28,7 +28,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npx wrangler dev --ip 127.0.0.1 --port 4321',
-    url: 'http://127.0.0.1:4321/api/health',
+    url: 'http://127.0.0.1:4321/api/health/',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

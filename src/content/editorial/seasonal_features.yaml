@@ -1,0 +1,16 @@
+themes:
+  - id: default
+    label: Editorial Pop (Butter Yellow)
+    surface_token: --color-feature
+  - id: spring-pink
+    label: 春特集 (Dusty Pink)
+    surface_token: --color-snap
+  - id: summer-green
+    label: 夏特集 (Soft Green)
+    surface_token: --color-guide
+  - id: autumn-sand
+    label: 秋特集 (Sand)
+    surface_token: --color-brand
+  - id: winter-blue
+    label: 冬特集 (Mist Blue)
+    surface_token: --color-event

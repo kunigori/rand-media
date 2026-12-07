@@ -2,7 +2,7 @@
 
 ランドセル専門WEBメディア **「rand.」**（親子で見つける、6年間の相棒。）のリポジトリです。
 
-> **現在のステータス**: Phase 0（設計確定・リポジトリ準備）完了待ち。アプリケーション実装および本番デプロイは Phase 1 以降で段階的に実施します。
+> **現在のステータス**: Phase 1-B（コンテンツ・画像権利・データ基盤）実装完了・PRレビュー待ち。本番デプロイおよび Phase 1-C 以降のデザインシステム本実装は未着手です。
 
 ---
 
@@ -40,9 +40,9 @@
 
 | フェーズ | 内容 | 状態 |
 |---|---|---|
-| **Phase 0** | 設計確定・リポジトリ準備・公式技術互換性調査・仕様表と決定ログ整備 | 実施中（承認待ち） |
-| **Phase 1-A** | 最小サイト（Astro + Workers Static Assets）と CI/CD・非公開 preview 基盤 | 未着手 |
-| **Phase 1-B** | コンテンツ・画像権利（R2）・D1/UGC データ基盤と厳格バリデーション | 未着手 |
+| **Phase 0** | 設計確定・リポジトリ準備・公式技術互換性調査・仕様表と決定ログ整備 | 完了 (`main`) |
+| **Phase 1-A** | 最小サイト（Astro 7 + Workers Static Assets）と CI/CD・非公開 preview 基盤 | 完了 (`main` マージ・Access付preview確認済み) |
+| **Phase 1-B** | コンテンツ・画像権利（R2）・D1/UGC データ基盤と厳格バリデーション | 実施中（承認待ち） |
 | **Phase 1-C** | Editorial Pop デザインシステム・主要レイアウト・非公開デザインプレビュー | 未着手 |
 | **Phase 1-D** | 全 P0 URL・年度切替・静的検索・展示会・回遊・SEO 実装 | 未着手 |
 | **Phase 1-E** | 広告4枠・Server Islands 期間制御・GA4計測・媒体資料/運営ページ | 未着手 |
@@ -50,23 +50,48 @@
 
 ---
 
-## 想定コマンド一覧（Phase 1 以降で順次実装）
+## 利用可能なコマンド一覧（Phase 1-A〜1-B 実装済み）
 
-> 現時点（Phase 0）では `package.json` 未作成のため実行不可です。Phase 1-A〜1-B で順次整備します。
-
-| コマンド | 目的 | 導入フェーズ |
+| コマンド | 目的 | 状態 |
 |---|---|---|
-| `npm ci` | 依存関係の厳密インストール（lockfile 固定） | Phase 1-A |
-| `npm run dev` | ローカル開発サーバー起動 | Phase 1-A |
-| `npm run check` | `astro check` および TypeScript 型検査 | Phase 1-A |
-| `npm run build` | 本番向けビルド（必須検証ゲート接続） | Phase 1-A |
-| `npm run validate:content` | コンテンツ・参照・年度・PR・画像権利・MDX AST 検証 | Phase 1-B |
-| `npm run test:unit` | 日時境界・権利判定・広告判定・スキーマ単体テスト | Phase 1-B |
-| `npm run test:e2e` | Playwright による画面幅・UI・検索・年度・広告・SEO 検証 | Phase 1-A / 1-C〜1-E |
-| `npm run check:links` | 内部・外部リンク検査 | Phase 1-B |
-| `npm run upload:media` | ローカル画像変換・dry-run・R2 登録/公開 CLI | Phase 1-B |
-| `npm run import:reviews` | 人間承認済み口コミ CSV の D1 取込（dry-run 対応） | Phase 1-B |
-| `npm run export:public-reviews` | 承認済み・匿名化済み口コミスナップショット生成 | Phase 1-B |
+| `npm ci` | 依存関係の厳密インストール（`package-lock.json` 固定） | 実装・検証済み |
+| `npm run dev` | ローカル開発サーバー起動 | 実装済み |
+| `npm run check` | `astro check` および TypeScript (`strict`) 型検査 | 実装・検証済み |
+| `npm run validate:content` | 全8コレクション Zod・参照整合・PR・画像権利・MDX AST 検証 | 実装・検証済み |
+| `npm run test:unit` | Vitest 単体テスト（日時境界・権利・年度・広告・D1/UGC・異常系） | 実装・検証済み |
+| `npm run build` | Astro + Cloudflare Workers Static Assets ビルド | 実装・検証済み |
+| `npm run verify:build` | ビルド成果物・非公開混入検証 | 実装・検証済み |
+| `npm run release` | `validate:content` → `check` → `test:unit` → `build` → `verify:build` 一括品質ゲート | 実装・検証済み |
+| `npm run preview` | ローカル Cloudflare Workers (`wrangler dev`) プレビュー起動 | 実装・検証済み |
+| `npm run test:e2e` | Playwright ブラウザ・Workers API・405・配信ゲート検証 | 実装・検証済み |
+| `npm run check:links` | ビルド成果物の内部リンク検査（`-- --check-external` で外部再試行・403/429要確認分類） | 実装・検証済み |
+| `npm run upload:media` | ローカル画像変換（EXIF除去・WebP・拡大禁止）・`pending` 登録・承認後 R2 公開/撤回計画 CLI | 実装・検証済み |
+| `npm run import:reviews` | 非公開 CSV のマスター照合・PII検査・D1 取込（既定 dry-run） | 実装・検証済み |
+| `npm run export:public-reviews` | 承認済み・匿名化済み口コミスナップショット生成（Git管理外） | 実装・検証済み |
+
+### 画像・UGC CLI の実行例（既定 dry-run）
+
+```bash
+# 1. 画像変換・media_rights 初期登録（dry-run が既定、ローカル書出は --apply-local、初期状態は必ず pending）
+npm run upload:media -- \
+  --input local-media/raw/sample.jpg \
+  --asset-id sample-bag-01 \
+  --source-type official \
+  --alt "ランドセル写真" \
+  --rights-holder-ref holder-01 \
+  --consent-evidence-ref ev-2026-0001 \
+  --scope web,sns \
+  --apply-local
+
+# 2. 人間が media_rights/{asset_id}.yaml を approved に承認後、R2 公開計画確認（実送信は --execute-remote）
+npm run upload:media -- --publish --asset-id sample-bag-01 --env preview
+
+# 3. 権利撤回時の削除・delivery_blocks・パージ計画確認
+npm run upload:media -- --revoke --asset-id sample-bag-01
+
+# 4. 非公開口コミ CSV の検証（dry-run。approved 行を含める場合のみ人間確認の上 --allow-approved）
+npm run import:reviews -- --input private-ugc/reviews.csv --content-dir src/content
+```
 
 ---
 
