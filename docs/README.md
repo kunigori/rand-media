@@ -40,4 +40,5 @@
 | [advertising-design.md](advertising-design.md) | `DESIGN_SYSTEM` §7.4, §8 / `MASTER_SPEC` §9 | P0広告4枠＋将来枠のレイアウト契約、固定寸法・fallback・CLS防止、タイアップ3種のUI構成 |
 | [prompt-templates.md](prompt-templates.md) | `OPERATIONS_PLAYBOOK` §2, §4 / `BUILD_PROMPTS` | 運用プロンプト（T01〜T14）および開発プロンプトの索引、モード別権限・検証コマンド対応表 |
 | [runbook.md](runbook.md) | `OPERATIONS_PLAYBOOK` §7〜8 / `BUILD_PROMPTS` §9〜10 | テスト計画（T01〜T15）、公開・障害・緊急停止・撤回・復旧の責務分担と手順骨格、人間が行う初期環境設定一覧 |
+| [release-readiness-phase-1f.md](release-readiness-phase-1f.md) | `BUILD_PROMPTS` §8, §10 / `OPERATIONS_PLAYBOOK` | Phase 1-F 公開可否判定レポート（T01〜T15 証跡・ラボ計測値・コンテンツ不足棚卸し・本番公開前ブロッカー一覧） |
 | [decisions.md](decisions.md) | 全正本 | 決定ログ（ADR）、正本間・プロトタイプ間の差分/矛盾、未確定項目と承認待ち事項一覧 |
