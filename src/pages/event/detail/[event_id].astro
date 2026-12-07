@@ -1,0 +1,156 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import Badge from '@/components/ui/Badge.astro';
+import CTA from '@/components/ui/CTA.astro';
+import { getPublishedSiteData, toEventCardData } from '@/lib/site-data';
+import { formatJstDate } from '@/lib/date';
+import { buildBreadcrumbJsonLd, buildEventJsonLd } from '@/lib/seo';
+import { buildCanonicalUrl, getSiteUrl } from '@/lib/env';
+import type { EventEntry } from '@/lib/schemas';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  return data.events.map((event) => ({
+    params: { event_id: event.event_id },
+    props: { event },
+  }));
+}
+
+interface Props {
+  event: EventEntry;
+}
+
+const { event } = Astro.props;
+const now = new Date();
+const data = getPublishedSiteData({ now });
+const card = toEventCardData(event, data, now);
+const participatingBrands = event.brand_ids
+  .map((id) => data.brandMap.get(id))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: '展示会一覧', href: '/event/' },
+  { label: card.prefectureName, href: `/event/${event.prefecture_slug}/` },
+  { label: event.title },
+];
+
+const canonicalPath = `/event/detail/${event.event_id}/`;
+const siteUrl = getSiteUrl();
+const canonicalUrl = buildCanonicalUrl(canonicalPath);
+
+const jsonLd = [
+  buildBreadcrumbJsonLd(breadcrumbs, siteUrl),
+  buildEventJsonLd({
+    event,
+    prefectureName: card.prefectureName,
+    brandNames: card.brandNames,
+    url: canonicalUrl,
+  }),
+];
+
+const stateLabelMap: Record<string, string> = {
+  upcoming: '開催予定',
+  ongoing: '開催中',
+  ended: '終了',
+  cancelled: '中止',
+  postponed: '延期',
+};
+---
+
+<BaseLayout
+  title={`${event.title}（${card.prefectureName}） | rand.`}
+  description={`${card.prefectureName}・${event.venue_name}で開催される${event.title}の日程・予約・参加ブランド情報。`}
+  canonicalPath={canonicalPath}
+  currentPath="/event/"
+  jsonLd={jsonLd}
+>
+  <div class="rand-article-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="mt-2 bg-event/50 p-5 lg:p-8">
+      <div class="flex flex-wrap items-center gap-2">
+        <Badge label={stateLabelMap[card.lifecycleState] ?? card.lifecycleState} tone="event" />
+        <span class="text-xs font-bold text-ink">{card.prefectureName}</span>
+        {event.admission_year && (
+          <span class="text-xs text-text-secondary">対象：{event.admission_year}年度入学</span>
+        )}
+      </div>
+      <h1 class="type-h1 mt-3 text-ink">{event.title}</h1>
+    </header>
+
+    <dl class="mt-6 divide-y divide-border border-y border-border text-sm">
+      <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[160px_1fr]">
+        <dt class="font-bold text-text-secondary">開催日</dt>
+        <dd class="m-0 text-ink">{card.dateText}</dd>
+      </div>
+      <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[160px_1fr]">
+        <dt class="font-bold text-text-secondary">開催時間</dt>
+        <dd class="m-0 text-ink">{card.timeText ?? '未公表（公式案内をご確認ください）'}</dd>
+      </div>
+      <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[160px_1fr]">
+        <dt class="font-bold text-text-secondary">会場</dt>
+        <dd class="m-0 text-ink">
+          {event.venue_name}
+          {event.address && <span class="block text-xs text-text-secondary">{event.address}</span>}
+        </dd>
+      </div>
+      <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[160px_1fr]">
+        <dt class="font-bold text-text-secondary">予約要否</dt>
+        <dd class="m-0 text-ink">
+          {event.reservation_required === true
+            ? '要予約'
+            : event.reservation_required === false
+              ? '予約不要'
+              : '未公表'}
+        </dd>
+      </div>
+      <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[160px_1fr]">
+        <dt class="font-bold text-text-secondary">参加ブランド</dt>
+        <dd class="m-0 flex flex-wrap gap-2">
+          {participatingBrands.map((b) => (
+            <a
+              href={`/brand/${b.slug}/`}
+              class="text-ink underline underline-offset-4 hover:text-focus"
+            >
+              {b.name}
+            </a>
+          ))}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 space-y-3">
+      {event.reservation_url && (
+        <CTA
+          brandId={event.brand_ids[0] ?? ''}
+          eventId={event.event_id}
+          type="event_reservation"
+          href={event.reservation_url}
+          variant="primary"
+        />
+      )}
+      {event.official_url && (
+        <CTA
+          brandId={event.brand_ids[0] ?? ''}
+          eventId={event.event_id}
+          type="official"
+          href={event.official_url}
+          label="公式展示会ページを見る"
+          variant={event.reservation_url ? 'secondary' : 'primary'}
+        />
+      )}
+    </div>
+
+    <aside class="mt-8 border-y border-border bg-cream px-4 py-3 text-xs text-text-secondary">
+      <p class="m-0">
+        {event.verified_at ? `情報確認日：${formatJstDate(event.verified_at)}` : '確認日：確認中'}
+        {event.source_url ? ' / 出典：公式展示会案内' : ''}
+      </p>
+      <p class="mt-1 mb-0">※ 展示会の日程・予約枠は変更・中止になる場合があります。来場前に必ず公式情報をご確認ください。</p>
+    </aside>
+  </div>
+</BaseLayout>

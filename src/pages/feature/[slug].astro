@@ -1,0 +1,128 @@
+---
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+import FeatureLayout from '@/layouts/FeatureLayout.astro';
+import SponsoredLayout from '@/layouts/SponsoredLayout.astro';
+import MdxBody from '@/components/mdx/MdxBody.astro';
+import {
+  getPublishedSiteData,
+  getRelatedArticles,
+  type PublishedArticle,
+} from '@/lib/site-data';
+import { formatJstDate } from '@/lib/date';
+import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo';
+import { buildCanonicalUrl, getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  return data.articles
+    .filter((a) => a.frontmatter.category === 'feature' || a.frontmatter.category === 'snap' || a.frontmatter.category === 'voice')
+    .map((article) => ({
+      params: { slug: article.frontmatter.slug },
+      props: { article },
+    }));
+}
+
+interface Props {
+  article: PublishedArticle;
+}
+
+const { article } = Astro.props;
+const data = getPublishedSiteData();
+const fm = article.frontmatter;
+const author = data.authors.get(fm.author_id);
+const authorName = author?.name ?? 'rand.編集部';
+const sponsor = fm.sponsor_brand_id ? data.brandMap.get(fm.sponsor_brand_id) : null;
+const related = getRelatedArticles(fm, data, 4);
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: '特集', href: '/feature/' },
+  { label: fm.title },
+];
+
+const siteUrl = getSiteUrl();
+const canonicalUrl = buildCanonicalUrl(article.href);
+const jsonLd = [
+  buildBreadcrumbJsonLd(breadcrumbs, siteUrl),
+  buildArticleJsonLd({ article: fm, url: canonicalUrl, authorName, siteUrl }),
+];
+
+const publishedDate = fm.published_at ? formatJstDate(fm.published_at) : '';
+const updatedDate = fm.updated_at ? formatJstDate(fm.updated_at) : null;
+const verifiedDate = fm.verified_at ? formatJstDate(fm.verified_at) : null;
+const eyecatchRight = fm.eyecatch_asset_id ? (data.mediaMap.get(fm.eyecatch_asset_id) ?? null) : null;
+---
+
+{
+  fm.is_pr || fm.layout === 'sponsored' ? (
+    <SponsoredLayout
+      articleId={fm.article_id}
+      title={fm.title}
+      description={fm.description}
+      sponsorBrandId={fm.sponsor_brand_id ?? ''}
+      sponsorName={sponsor?.name ?? fm.sponsor_brand_id ?? ''}
+      campaignId={fm.campaign_id ?? ''}
+      lead={fm.description}
+      palette={fm.theme?.palette ?? 'sand'}
+      eyecatchAssetId={fm.eyecatch_asset_id ?? null}
+      eyecatchRight={eyecatchRight}
+      breadcrumbs={breadcrumbs}
+      headings={article.headings}
+      officialUrl={sponsor?.official_url ?? 'https://example.invalid'}
+      catalogUrl={sponsor?.catalog_url ?? null}
+      publishedDate={publishedDate}
+      verifiedDate={verifiedDate}
+      relatedArticles={related}
+      jsonLd={jsonLd}
+    >
+      <MdxBody
+        blocks={article.blocks}
+        siteData={data}
+        isSponsoredContext={true}
+        campaignId={fm.campaign_id ?? null}
+      />
+    </SponsoredLayout>
+  ) : fm.layout === 'feature' ? (
+    <FeatureLayout
+      articleId={fm.article_id}
+      title={fm.title}
+      description={fm.description}
+      eyebrow={`FEATURE / ${fm.admission_year ?? data.site.current_admission_year}`}
+      lead={fm.description}
+      palette={fm.theme?.palette ?? 'soft-green'}
+      eyecatchAssetId={fm.eyecatch_asset_id ?? null}
+      eyecatchRight={eyecatchRight}
+      breadcrumbs={breadcrumbs}
+      headings={article.headings}
+      authorName={authorName}
+      publishedDate={publishedDate}
+      verifiedDate={verifiedDate}
+      relatedArticles={related}
+      jsonLd={jsonLd}
+    >
+      <MdxBody blocks={article.blocks} siteData={data} />
+    </FeatureLayout>
+  ) : (
+    <ArticleLayout
+      articleId={fm.article_id}
+      title={fm.title}
+      description={fm.description}
+      category={fm.category}
+      publishedDate={publishedDate}
+      updatedDate={updatedDate}
+      authorName={authorName}
+      verifiedDate={verifiedDate}
+      sourceLabel={fm.source_url ?? fm.source_ref ?? null}
+      eyecatchAssetId={fm.eyecatch_asset_id ?? null}
+      eyecatchRight={eyecatchRight}
+      lead={fm.description}
+      headings={article.headings}
+      breadcrumbs={breadcrumbs}
+      relatedArticles={related}
+      jsonLd={jsonLd}
+    >
+      <MdxBody blocks={article.blocks} siteData={data} />
+    </ArticleLayout>
+  )
+}

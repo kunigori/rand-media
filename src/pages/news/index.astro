@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import CompactCard from '@/components/cards/CompactCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import { getPublishedSiteData, toArticleCardData } from '@/lib/site-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const data = getPublishedSiteData();
+const newsList = data.articles
+  .filter((a) => a.frontmatter.category === 'news')
+  .map((a) => toArticleCardData(a, data));
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'ニュース' }];
+---
+
+<BaseLayout
+  title="ニュース一覧 | rand."
+  description="ランドセルの新作・新色・発売開始・受付情報をお届けします。"
+  canonicalPath="/news/"
+  currentPath="/news/"
+  forceNoIndex={newsList.length === 0}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-article-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="NEWS." ja="新作・発売ニュース" class="mt-2" />
+
+    {
+      newsList.length === 0 ? (
+        <StateNotice
+          kind="empty"
+          title="公開中のニュースはまだありません"
+          description="メーカー公式発表が確認できた重要ニュースを順次掲載します。"
+          actionLabel="トップページへ戻る"
+          actionHref="/"
+        />
+      ) : (
+        <div class="divide-y divide-border border-y border-border">
+          {newsList.map((art) => (
+            <CompactCard article={art} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

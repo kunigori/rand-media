@@ -1,0 +1,517 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import Photo from '@/components/common/Photo.astro';
+import CTA from '@/components/ui/CTA.astro';
+import ReviewCard from '@/components/cards/ReviewCard.astro';
+import EventCard from '@/components/cards/EventCard.astro';
+import ItemCard from '@/components/cards/ItemCard.astro';
+import {
+  COLOR_HEX_MAP,
+  getPublishedSiteData,
+  toEventCardData,
+  toItemCardData,
+} from '@/lib/site-data';
+import { resolveItemVariant, resolveItemVersion } from '@/lib/content';
+import { formatJstDate } from '@/lib/date';
+import { buildBreadcrumbJsonLd, buildProductJsonLd } from '@/lib/seo';
+import { buildCanonicalUrl, getSiteUrl } from '@/lib/env';
+import type { Brand, Item } from '@/lib/schemas';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  const paths: Array<{
+    params: { brand_slug: string; item_slug: string };
+    props: { item: Item; brand: Brand };
+  }> = [];
+
+  for (const item of data.items) {
+    const brand = data.brandMap.get(item.brand_id);
+    if (!brand) continue;
+    paths.push({
+      params: { brand_slug: brand.slug, item_slug: item.slug },
+      props: { item, brand },
+    });
+  }
+  return paths;
+}
+
+interface Props {
+  item: Item;
+  brand: Brand;
+}
+
+const { item, brand } = Astro.props;
+const data = getPublishedSiteData();
+
+const statusLabelMap: Record<string, string> = {
+  upcoming: '発売予定',
+  available: '販売中',
+  sold_out: '完売',
+  discontinued: '終売',
+  unknown: '販売状況：未確認',
+};
+
+const availableYears = item.versions.map((v) => v.admission_year).sort((a, b) => b - a);
+const defaultResolved = resolveItemVersion(item, {
+  currentAdmissionYear: data.site.current_admission_year,
+});
+const initialVersion = defaultResolved.ok ? defaultResolved.version : item.versions[0]!;
+
+const serializedVersions = item.versions.map((ver) => ({
+  admissionYear: ver.admission_year,
+  priceTaxIn: ver.price_tax_in ?? null,
+  weightGram: ver.weight_gram ?? null,
+  material: ver.material ?? null,
+  innerSize: ver.inner_size
+    ? `${ver.inner_size.width_mm} × ${ver.inner_size.height_mm} × ${ver.inner_size.depth_mm} mm`
+    : null,
+  status: ver.status,
+  statusLabel: statusLabelMap[ver.status] ?? '未確認',
+  warrantyInfo: ver.warranty_info ?? brand.warranty_info ?? null,
+  officialUrl: ver.official_url ?? brand.official_url ?? null,
+  verifiedDate: ver.verified_at ? formatJstDate(ver.verified_at) : null,
+  sourceLabel: ver.source_url ?? ver.source_ref ?? null,
+  variants: ver.variants.map((v) => {
+    const r = resolveItemVariant(ver, v);
+    return {
+      variantId: r.variant_id,
+      colorName: r.color_name,
+      colorCategory: r.color_category,
+      hex: COLOR_HEX_MAP[r.color_category] ?? '#b5b2aa',
+      priceTaxIn: r.price_tax_in,
+      weightGram: r.weight_gram,
+      status: r.status,
+      statusLabel: statusLabelMap[r.status] ?? '未確認',
+    };
+  }),
+}));
+
+const initialPayload = serializedVersions.find((v) => v.admissionYear === initialVersion.admission_year) ?? serializedVersions[0]!;
+const canonicalPath = `/item/${brand.slug}/${item.slug}/`;
+const siteUrl = getSiteUrl();
+const canonicalUrl = buildCanonicalUrl(canonicalPath);
+
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: 'ランドセル図鑑', href: '/item/' },
+  { label: brand.name, href: `/brand/${brand.slug}/` },
+  { label: item.name },
+];
+
+const jsonLd = [
+  buildBreadcrumbJsonLd(breadcrumbs, siteUrl),
+  buildProductJsonLd({ item, brand, version: initialVersion, url: canonicalUrl }),
+];
+
+const successorItem = item.successor_item_id ? data.itemMap.get(item.successor_item_id) : null;
+const itemReviews = data.reviews.filter((r) => r.item_id === item.item_id);
+const relatedEvents = data.events
+  .filter((e) => e.brand_ids.includes(brand.brand_id))
+  .slice(0, 3)
+  .map((e) => toEventCardData(e, data));
+const siblingItems = data.items
+  .filter((i) => i.brand_id === brand.brand_id && i.item_id !== item.item_id)
+  .slice(0, 4)
+  .map((i) => toItemCardData(i, data));
+
+const initialFirstVariant = initialPayload.variants[0];
+---
+
+<BaseLayout
+  title={`${brand.name} ${item.name}（${initialPayload.admissionYear}年度） | rand.`}
+  description={`${brand.name}「${item.name}」の年度別価格・重量・素材・カラー展開・展示会・口コミ情報。`}
+  canonicalPath={canonicalPath}
+  currentPath="/item/"
+  jsonLd={jsonLd}
+>
+  <div
+    class="rand-container pb-16"
+    data-product-root
+    data-item-id={item.item_id}
+    data-brand-id={brand.brand_id}
+  >
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="mt-2 lg:grid lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-6">
+        <Photo
+          assetId={initialVersion.variants[0]?.asset_id ?? null}
+          mediaRight={
+            initialVersion.variants[0]?.asset_id
+              ? (data.mediaMap.get(initialVersion.variants[0].asset_id) ?? null)
+              : null
+          }
+          ratio="1:1"
+          fit="contain"
+          surface="product"
+          sizes="(min-width: 1024px) 560px, 100vw"
+          alt={`${brand.name} ${item.name} ${initialPayload.admissionYear}年度モデル`}
+          bagPreviewColor={initialFirstVariant?.hex ?? '#a77553'}
+          placeholderLabel={`${brand.name} ${item.name}`}
+          priority={true}
+        />
+      </div>
+
+      <div class="mt-5 lg:col-span-6 lg:mt-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href={`/brand/${brand.slug}/`}
+            class="text-xs font-bold text-text-secondary underline underline-offset-4 hover:text-ink"
+          >
+            {brand.name}
+          </a>
+          <span
+            data-product-status
+            class="border border-ink bg-paper px-2 py-0.5 text-[11px] font-bold text-ink"
+          >
+            {initialPayload.statusLabel}
+          </span>
+        </div>
+
+        <h1 class="type-h1 mt-2 text-ink">{item.name}</h1>
+
+        <!-- Year Switcher (consistent specs & URL ?year=YYYY, permanent canonical preserved) -->
+        <nav aria-label="対象年度切替" class="mt-4 flex flex-wrap gap-2">
+          {availableYears.map((yr) => (
+            <button
+              type="button"
+              data-year-btn={yr}
+              aria-pressed={yr === initialPayload.admissionYear ? 'true' : 'false'}
+              class={`inline-flex min-h-11 items-center rounded-[2px] border px-3 text-xs font-bold ${
+                yr === initialPayload.admissionYear
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-border-strong bg-paper text-ink hover:bg-cream'
+              }`}
+            >
+              {yr}年度モデル
+            </button>
+          ))}
+        </nav>
+
+        <div class="mt-5 border-y border-border py-4">
+          <p class="m-0 font-display text-2xl font-bold text-ink lg:text-3xl" data-product-price>
+            {initialPayload.priceTaxIn !== null
+              ? `¥${initialPayload.priceTaxIn.toLocaleString('ja-JP')}（税込）`
+              : '価格：未公表'}
+          </p>
+          <p class="mt-2 mb-0 text-sm text-text-secondary" data-product-headline-spec>
+            {initialPayload.weightGram !== null
+              ? `約${initialPayload.weightGram.toLocaleString('ja-JP')}g`
+              : '重量：未公表'}
+            {' / '}
+            {initialPayload.material ?? '素材：未公表'}
+          </p>
+        </div>
+
+        <!-- Interactive Color Variants (44px tap targets) -->
+        <div class="mt-5">
+          <p class="m-0 mb-2 text-xs font-bold text-ink" data-variant-heading>
+            カラー展開（{initialPayload.variants.length}色）
+          </p>
+          <div class="flex flex-wrap gap-2" data-variant-list role="group" aria-label="カラー選択">
+            {initialPayload.variants.map((v, idx) => (
+              <button
+                type="button"
+                data-variant-btn={v.variantId}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class={`inline-flex min-h-11 items-center gap-2 rounded-[2px] border px-3 py-1.5 text-xs ${
+                  idx === 0
+                    ? 'border-ink bg-cream font-bold text-ink'
+                    : 'border-border bg-paper text-ink hover:bg-cream'
+                }`}
+              >
+                <span
+                  class="inline-block h-4 w-4 rounded-full border border-ink/50"
+                  style={`background-color: ${v.hex};`}
+                  aria-hidden="true"
+                />
+                <span>{v.colorName}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-6 space-y-3">
+          {initialPayload.officialUrl && (
+            <div data-official-cta-wrap>
+              <CTA
+                brandId={brand.brand_id}
+                itemId={item.item_id}
+                type="official"
+                href={initialPayload.officialUrl}
+                variant="primary"
+              />
+            </div>
+          )}
+          {brand.catalog_url && (
+            <CTA
+              brandId={brand.brand_id}
+              itemId={item.item_id}
+              type="catalog"
+              href={brand.catalog_url}
+              variant="secondary"
+            />
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Spec Table (dynamically updated on year/color switch) -->
+    <div class="mx-auto mt-10 max-w-[720px]">
+      {successorItem && (
+        <aside class="mb-6 border border-ink bg-cream p-4 text-xs">
+          <p class="m-0 font-bold text-ink">後継モデルのご案内</p>
+          <div class="mt-2">
+            <ItemCard item={toItemCardData(successorItem, data)} variant="inline" />
+          </div>
+        </aside>
+      )}
+
+      <section aria-labelledby="spec-table-heading">
+        <h2 id="spec-table-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink" data-spec-heading>
+          詳細仕様（{initialPayload.admissionYear}年度）
+        </h2>
+        <dl class="mt-4 divide-y divide-border border-y border-border text-sm">
+          <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+            <dt class="font-bold text-text-secondary">対象年度</dt>
+            <dd class="m-0 text-ink" data-spec-year>{initialPayload.admissionYear}年度入学モデル</dd>
+          </div>
+          <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+            <dt class="font-bold text-text-secondary">税込価格</dt>
+            <dd class="m-0 text-ink" data-spec-price>
+              {initialPayload.priceTaxIn !== null
+                ? `¥${initialPayload.priceTaxIn.toLocaleString('ja-JP')}`
+                : '未公表'}
+            </dd>
+          </div>
+          <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+            <dt class="font-bold text-text-secondary">重量</dt>
+            <dd class="m-0 text-ink" data-spec-weight>
+              {initialPayload.weightGram !== null
+                ? `約${initialPayload.weightGram.toLocaleString('ja-JP')}g`
+                : '未公表'}
+            </dd>
+          </div>
+          <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+            <dt class="font-bold text-text-secondary">主素材</dt>
+            <dd class="m-0 text-ink" data-spec-material>{initialPayload.material ?? '未公表'}</dd>
+          </div>
+          <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+            <dt class="font-bold text-text-secondary">内寸（幅×高×マチ）</dt>
+            <dd class="m-0 text-ink" data-spec-size>{initialPayload.innerSize ?? '未公表'}</dd>
+          </div>
+          <div class="grid grid-cols-[120px_1fr] gap-4 py-3 sm:grid-cols-[180px_1fr]">
+            <dt class="font-bold text-text-secondary">保証</dt>
+            <dd class="m-0 text-ink" data-spec-warranty>{initialPayload.warrantyInfo ?? '公式サイト確認'}</dd>
+          </div>
+        </dl>
+        <p class="mt-3 text-xs text-text-secondary" data-spec-provenance>
+          {initialPayload.verifiedDate ? `確認日：${initialPayload.verifiedDate}` : '確認日：確認中'}
+          {initialPayload.sourceLabel ? ` / 出典：${initialPayload.sourceLabel}` : ''}
+        </p>
+      </section>
+
+      {itemReviews.length > 0 && (
+        <section class="mt-12" aria-labelledby="item-reviews-heading">
+          <h2 id="item-reviews-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+            購入者・検討者の口コミ
+          </h2>
+          <div class="mt-4 space-y-4">
+            {itemReviews.map((rev) => (
+              <ReviewCard review={rev} brandName={brand.name} itemName={item.name} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {relatedEvents.length > 0 && (
+        <section class="mt-12" aria-labelledby="item-events-heading">
+          <h2 id="item-events-heading" class="type-h2 border-t-2 border-ink pt-3 text-ink">
+            {brand.name} の展示会
+          </h2>
+          <div class="mt-4 space-y-3">
+            {relatedEvents.map((ev) => (
+              <EventCard event={ev} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+
+    {siblingItems.length > 0 && (
+      <section class="mt-14 border-t border-border pt-10" aria-labelledby="sibling-items-heading">
+        <h2 id="sibling-items-heading" class="type-h2 mb-5 text-ink">
+          {brand.name} の他のランドセル
+        </h2>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6">
+          {siblingItems.map((si) => (
+            <ItemCard item={si} variant="grid" />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <script
+    is:inline
+    id="product-versions-payload"
+    type="application/json"
+    set:html={JSON.stringify(serializedVersions)}
+  />
+  <script>
+    interface VariantPayload {
+      variantId: string;
+      colorName: string;
+      hex: string;
+      priceTaxIn: number | null;
+      weightGram: number | null;
+      statusLabel: string;
+    }
+    interface VersionPayload {
+      admissionYear: number;
+      priceTaxIn: number | null;
+      weightGram: number | null;
+      material: string | null;
+      innerSize: string | null;
+      statusLabel: string;
+      warrantyInfo: string | null;
+      officialUrl: string | null;
+      verifiedDate: string | null;
+      sourceLabel: string | null;
+      variants: VariantPayload[];
+    }
+
+    const payloadEl = document.getElementById('product-versions-payload');
+    const root = document.querySelector<HTMLElement>('[data-product-root]');
+    if (payloadEl && root) {
+      const versions: VersionPayload[] = JSON.parse(payloadEl.textContent || '[]');
+      const fmtPrice = (p: number | null) =>
+        p !== null ? `¥${p.toLocaleString('ja-JP')}（税込）` : '価格：未公表';
+      const fmtPricePlain = (p: number | null) =>
+        p !== null ? `¥${p.toLocaleString('ja-JP')}` : '未公表';
+      const fmtWeight = (w: number | null) =>
+        w !== null ? `約${w.toLocaleString('ja-JP')}g` : '重量：未公表';
+
+      const setText = (sel: string, text: string) => {
+        const el = root.querySelector(sel);
+        if (el) el.textContent = text;
+      };
+
+      const renderYearAndVariant = (year: number, variantId: string | null, updateUrl: boolean) => {
+        const ver = versions.find((v) => v.admissionYear === year) ?? versions[0];
+        if (!ver) return;
+        const activeVariant =
+          (variantId ? ver.variants.find((v) => v.variantId === variantId) : null) ??
+          ver.variants[0] ??
+          null;
+
+        const effectivePrice = activeVariant ? activeVariant.priceTaxIn : ver.priceTaxIn;
+        const effectiveWeight = activeVariant ? activeVariant.weightGram : ver.weightGram;
+        const effectiveStatus = activeVariant ? activeVariant.statusLabel : ver.statusLabel;
+
+        setText('[data-product-status]', effectiveStatus);
+        setText('[data-product-price]', fmtPrice(effectivePrice));
+        setText(
+          '[data-product-headline-spec]',
+          `${fmtWeight(effectiveWeight)} / ${ver.material ?? '素材：未公表'}`,
+        );
+        setText('[data-spec-heading]', `詳細仕様（${ver.admissionYear}年度）`);
+        setText('[data-spec-year]', `${ver.admissionYear}年度入学モデル`);
+        setText('[data-spec-price]', fmtPricePlain(effectivePrice));
+        setText(
+          '[data-spec-weight]',
+          effectiveWeight !== null ? `約${effectiveWeight.toLocaleString('ja-JP')}g` : '未公表',
+        );
+        setText('[data-spec-material]', ver.material ?? '未公表');
+        setText('[data-spec-size]', ver.innerSize ?? '未公表');
+        setText('[data-spec-warranty]', ver.warrantyInfo ?? '公式サイト確認');
+        setText(
+          '[data-spec-provenance]',
+          `${ver.verifiedDate ? `確認日：${ver.verifiedDate}` : '確認日：確認中'}${ver.sourceLabel ? ` / 出典：${ver.sourceLabel}` : ''}`,
+        );
+
+        const ctaLink = root.querySelector<HTMLAnchorElement>('[data-official-cta-wrap] a');
+        if (ctaLink && ver.officialUrl) ctaLink.href = ver.officialUrl;
+
+        // Update year buttons
+        root.querySelectorAll<HTMLButtonElement>('[data-year-btn]').forEach((btn) => {
+          const isCurrent = Number(btn.dataset.yearBtn) === ver.admissionYear;
+          btn.setAttribute('aria-pressed', String(isCurrent));
+          btn.classList.toggle('bg-ink', isCurrent);
+          btn.classList.toggle('text-paper', isCurrent);
+          btn.classList.toggle('border-ink', isCurrent);
+          btn.classList.toggle('bg-paper', !isCurrent);
+          btn.classList.toggle('text-ink', !isCurrent);
+          btn.classList.toggle('border-border-strong', !isCurrent);
+        });
+
+        // Re-render variant buttons for selected year
+        const vList = root.querySelector<HTMLElement>('[data-variant-list]');
+        setText('[data-variant-heading]', `カラー展開（${ver.variants.length}色）`);
+        if (vList) {
+          vList.innerHTML = '';
+          ver.variants.forEach((v) => {
+            const isSelected = activeVariant?.variantId === v.variantId;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.variantBtn = v.variantId;
+            btn.setAttribute('aria-pressed', String(isSelected));
+            btn.className = `inline-flex min-h-11 items-center gap-2 rounded-[2px] border px-3 py-1.5 text-xs ${
+              isSelected
+                ? 'border-ink bg-cream font-bold text-ink'
+                : 'border-border bg-paper text-ink hover:bg-cream'
+            }`;
+            const dot = document.createElement('span');
+            dot.className = 'inline-block h-4 w-4 rounded-full border border-ink/50';
+            dot.style.backgroundColor = v.hex;
+            dot.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.textContent = v.colorName;
+            btn.append(dot, label);
+            btn.addEventListener('click', () =>
+              renderYearAndVariant(ver.admissionYear, v.variantId, true),
+            );
+            vList.append(btn);
+          });
+        }
+
+        if (updateUrl) {
+          const params = new URLSearchParams(window.location.search);
+          params.set('year', String(ver.admissionYear));
+          if (activeVariant) params.set('color', activeVariant.variantId);
+          else params.delete('color');
+          window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+        }
+      };
+
+      root.querySelectorAll<HTMLButtonElement>('[data-year-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderYearAndVariant(Number(btn.dataset.yearBtn), null, true);
+        });
+      });
+
+      const initParams = new URLSearchParams(window.location.search);
+      const qYear = initParams.get('year');
+      const qColor = initParams.get('color');
+      const initYear = Number(
+        root.querySelector<HTMLButtonElement>('[data-year-btn][aria-pressed="true"]')?.dataset
+          .yearBtn ?? versions[0]?.admissionYear,
+      );
+      if (qYear && /^\d{4}$/.test(qYear)) {
+        renderYearAndVariant(Number(qYear), qColor, false);
+      } else if (qColor) {
+        if (initYear) renderYearAndVariant(initYear, qColor, false);
+      } else {
+        // Attach variant listeners on initial SSR buttons
+        root.querySelectorAll<HTMLButtonElement>('[data-variant-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            renderYearAndVariant(initYear, btn.dataset.variantBtn ?? null, true);
+          });
+        });
+      }
+    }
+  </script>
+</BaseLayout>

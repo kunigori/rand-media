@@ -1,0 +1,81 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import ItemGrid from '@/components/cards/ItemGrid.astro';
+import { getPublishedSiteData, toItemCardData } from '@/lib/site-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  const data = getPublishedSiteData();
+  const year = data.site.current_admission_year;
+  // MASTER_SPEC §4: Only generate color pages that have real published items (no thin empty pages!)
+  const colorMap = new Map<string, string>(data.vocabularies.colors.map((c) => [c.slug, c.label]));
+  const activeColors = new Set<string>();
+  for (const item of data.items) {
+    const ver = item.versions.find((v) => v.admission_year === year);
+    if (!ver) continue;
+    for (const variant of ver.variants) {
+      if (colorMap.has(variant.color_category)) {
+        activeColors.add(variant.color_category);
+      }
+    }
+  }
+  return Array.from(activeColors).map((color_slug) => ({
+    params: { color_slug },
+    props: { colorLabel: colorMap.get(color_slug) ?? color_slug },
+  }));
+}
+
+interface Props {
+  colorLabel: string;
+}
+
+const { color_slug } = Astro.params;
+const { colorLabel } = Astro.props;
+const data = getPublishedSiteData();
+const year = data.site.current_admission_year;
+
+const matchingItems = data.items
+  .filter((item) => {
+    const ver = item.versions.find((v) => v.admission_year === year);
+    return Boolean(ver?.variants.some((v) => v.color_category === color_slug));
+  })
+  .map((item) => {
+    const ver = item.versions.find((v) => v.admission_year === year);
+    const matchingVariant = ver?.variants.find((v) => v.color_category === color_slug);
+    return toItemCardData(item, data, {
+      requestedYear: year,
+      variantId: matchingVariant?.variant_id ?? null,
+    });
+  });
+
+const breadcrumbs = [
+  { label: 'TOP', href: '/' },
+  { label: 'ランドセル図鑑', href: '/item/' },
+  { label: `${colorLabel}のランドセル` },
+];
+---
+
+<BaseLayout
+  title={`${colorLabel}のランドセル一覧（${year}年度） | rand.`}
+  description={`${year}年度モデルの${colorLabel}系ランドセルを価格・重量・素材で比較できます。`}
+  canonicalPath={`/color/${color_slug}/`}
+  currentPath="/item/"
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead
+      en={`COLOR / ${(color_slug ?? '').toUpperCase()}.`}
+      ja={`${colorLabel}のランドセル（${year}年度・${matchingItems.length}件）`}
+      moreHref={`/search/?color=${color_slug}`}
+      moreLabel="さらに条件を絞る →"
+      class="mt-2"
+    />
+    <ItemGrid items={matchingItems} emptyResetHref="/search/" />
+  </div>
+</BaseLayout>

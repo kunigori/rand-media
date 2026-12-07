@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import BrandCard from '@/components/cards/BrandCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import { getPublishedSiteData, toBrandCardData } from '@/lib/site-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const data = getPublishedSiteData();
+// Neutral deterministic order (brand_id ascending; NEVER sorted by is_partner!)
+const brandCards = data.brands.map((b) => toBrandCardData(b, data));
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'ブランド一覧' }];
+---
+
+<BaseLayout
+  title="ランドセルブランド一覧 | rand."
+  description="工房系・メーカー系・アパレル系など、ランドセルブランドの特徴・価格帯・保証を中立な基準で一覧化しています。"
+  canonicalPath="/brand/"
+  currentPath="/brand/"
+  forceNoIndex={brandCards.length === 0}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="BRAND." ja="ブランド一覧" class="mt-2" />
+
+    {
+      brandCards.length === 0 ? (
+        <StateNotice
+          kind="empty"
+          title="公開中のブランド情報を準備しています"
+          description="公式情報の一次確認が完了したブランドから順次掲載します。"
+          actionLabel="トップページへ戻る"
+          actionHref="/"
+        />
+      ) : (
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-testid="brand-list">
+          {brandCards.map((brand) => (
+            <BrandCard brand={brand} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

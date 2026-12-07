@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import ItemGrid from '@/components/cards/ItemGrid.astro';
+import Button from '@/components/ui/Button.astro';
+import { getPublishedSiteData, toItemCardData } from '@/lib/site-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const data = getPublishedSiteData();
+const year = data.site.current_admission_year;
+const items = data.items
+  .filter((i) => i.versions.some((v) => v.admission_year === year))
+  .map((i) => toItemCardData(i, data, { requestedYear: year }));
+
+// Colors that actually have published items (no empty color links!)
+const activeColorSlugs = new Set<string>();
+for (const item of data.items) {
+  for (const v of item.versions) {
+    if (v.admission_year !== year) continue;
+    for (const variant of v.variants) activeColorSlugs.add(variant.color_category);
+  }
+}
+const activeColors = data.vocabularies.colors.filter((c) => activeColorSlugs.has(c.slug));
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'ランドセル図鑑' }];
+---
+
+<BaseLayout
+  title={`${year}年度ランドセル図鑑（一覧・比較） | rand.`}
+  description={`${year}年度入学モデルのランドセルを価格・重さ・素材・色から中立に比較できる図鑑一覧です。`}
+  canonicalPath="/item/"
+  currentPath="/item/"
+  forceNoIndex={items.length === 0}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead
+      en="RANDOSERU."
+      ja={`${year}年度 ランドセル図鑑（${items.length}モデル）`}
+      class="mt-2"
+    />
+
+    <div class="mb-6 flex flex-wrap items-center gap-2 border-y border-border py-3">
+      <Button variant="primary" href="/search/">色・価格・重さで絞り込む</Button>
+      <Button variant="secondary" href={`/year/${year}/`}>{year}年度特集を見る</Button>
+      {activeColors.map((c) => (
+        <a
+          href={`/color/${c.slug}/`}
+          class="inline-flex min-h-11 items-center rounded-[2px] border border-border-strong bg-paper px-3 text-xs font-bold text-ink no-underline hover:bg-cream"
+        >
+          {c.label}
+        </a>
+      ))}
+    </div>
+
+    <ItemGrid items={items} emptyResetHref="/search/" />
+  </div>
+</BaseLayout>

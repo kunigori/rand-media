@@ -1,0 +1,211 @@
+---
+import Photo, { type PhotoRatio } from '@/components/common/Photo.astro';
+import ItemCard from '@/components/cards/ItemCard.astro';
+import BrandCard from '@/components/cards/BrandCard.astro';
+import EventCard from '@/components/cards/EventCard.astro';
+import CTA from '@/components/ui/CTA.astro';
+import ChapterHeading from '@/components/editorial/ChapterHeading.astro';
+import FullBleedPhoto from '@/components/editorial/FullBleedPhoto.astro';
+import PhotoCollage from '@/components/editorial/PhotoCollage.astro';
+import InterviewQuote from '@/components/editorial/InterviewQuote.astro';
+import ProfileCard from '@/components/editorial/ProfileCard.astro';
+import FeatureCTA from '@/components/editorial/FeatureCTA.astro';
+import type { MdxBlock } from '@/lib/mdx-blocks';
+import {
+  toBrandCardData,
+  toEventCardData,
+  toItemCardData,
+  type PublishedSiteData,
+} from '@/lib/site-data';
+
+export interface Props {
+  blocks: MdxBlock[];
+  siteData: PublishedSiteData;
+  isSponsoredContext?: boolean;
+  campaignId?: string | null;
+}
+
+const { blocks, siteData, isSponsoredContext = false, campaignId = null } = Astro.props;
+---
+
+{
+  blocks.map((block) => {
+    if (block.type === 'heading') {
+      return block.depth === 2 ? (
+        <h2 id={block.id}>{block.text}</h2>
+      ) : (
+        <h3 id={block.id}>{block.text}</h3>
+      );
+    }
+    if (block.type === 'paragraph') {
+      return <p>{block.text}</p>;
+    }
+    if (block.type === 'blockquote') {
+      return (
+        <blockquote class="my-6 border-l-2 border-ink bg-cream px-4 py-3 text-sm">
+          <p class="m-0">{block.text}</p>
+        </blockquote>
+      );
+    }
+    if (block.type === 'list') {
+      return block.ordered ? (
+        <ol class="my-4 space-y-1.5 pl-5">
+          {block.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ol>
+      ) : (
+        <ul class="my-4 space-y-1.5 pl-5">
+          {block.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      );
+    }
+
+    // Whitelisted MDX component rendering
+    const p = block.props;
+    if (block.name === 'Photo') {
+      const assetId = typeof p.assetId === 'string' ? p.assetId : null;
+      const ratio = (typeof p.ratio === 'string' ? p.ratio : '4:3') as PhotoRatio;
+      const mediaRight = assetId ? (siteData.mediaMap.get(assetId) ?? null) : null;
+      return (
+        <div class="my-6">
+          <Photo
+            assetId={assetId}
+            mediaRight={mediaRight}
+            ratio={ratio}
+            alt={typeof p.alt === 'string' ? p.alt : undefined}
+          />
+        </div>
+      );
+    }
+
+    if (block.name === 'ItemCard') {
+      const itemId = typeof p.itemId === 'string' ? p.itemId : null;
+      const item = itemId ? siteData.itemMap.get(itemId) : null;
+      if (!item) return null;
+      const requestedYear = typeof p.year === 'number' ? p.year : null;
+      const variantId = typeof p.variantId === 'string' ? p.variantId : null;
+      const cardData = toItemCardData(item, siteData, { requestedYear, variantId });
+      return <ItemCard item={cardData} variant="inline" />;
+    }
+
+    if (block.name === 'BrandCard') {
+      const brandId = typeof p.brandId === 'string' ? p.brandId : null;
+      const brand = brandId ? siteData.brandMap.get(brandId) : null;
+      if (!brand) return null;
+      return (
+        <div class="my-6">
+          <BrandCard brand={toBrandCardData(brand, siteData)} />
+        </div>
+      );
+    }
+
+    if (block.name === 'EventCard') {
+      const eventId = typeof p.eventId === 'string' ? p.eventId : null;
+      const ev = eventId ? siteData.eventMap.get(eventId) : null;
+      if (!ev) return null;
+      return (
+        <div class="my-6">
+          <EventCard event={toEventCardData(ev, siteData)} />
+        </div>
+      );
+    }
+
+    if (block.name === 'CTA') {
+      const brandId = typeof p.brandId === 'string' ? p.brandId : '';
+      const brand = siteData.brandMap.get(brandId);
+      const ctaType =
+        p.type === 'catalog' || p.type === 'event_reservation' ? p.type : 'official';
+      const href =
+        typeof p.href === 'string'
+          ? p.href
+          : ctaType === 'catalog'
+            ? (brand?.catalog_url ?? brand?.official_url ?? '#')
+            : (brand?.official_url ?? '#');
+      if (!href || href === '#') return null;
+      return (
+        <div class="my-6">
+          <CTA
+            brandId={brandId}
+            type={ctaType}
+            href={href}
+            label={typeof p.label === 'string' ? p.label : undefined}
+            campaignId={campaignId}
+            isSponsored={isSponsoredContext}
+          />
+        </div>
+      );
+    }
+
+    if (block.name === 'ChapterHeading') {
+      return (
+        <ChapterHeading
+          id={typeof p.id === 'string' ? p.id : 'chapter'}
+          chapterNumber={typeof p.chapterNumber === 'string' ? p.chapterNumber : '01'}
+          enLabel={typeof p.enLabel === 'string' ? p.enLabel : undefined}
+          title={typeof p.title === 'string' ? p.title : ''}
+        />
+      );
+    }
+
+    if (block.name === 'FullBleedPhoto') {
+      const assetId = typeof p.assetId === 'string' ? p.assetId : null;
+      return (
+        <FullBleedPhoto
+          assetId={assetId}
+          mediaRight={assetId ? (siteData.mediaMap.get(assetId) ?? null) : null}
+          ratio={(typeof p.ratio === 'string' ? p.ratio : '16:9') as PhotoRatio}
+          caption={typeof p.caption === 'string' ? p.caption : undefined}
+        />
+      );
+    }
+
+    if (block.name === 'PhotoCollage') {
+      const ids = Array.isArray(p.assetIds) ? p.assetIds : [];
+      return (
+        <PhotoCollage
+          photos={ids.map((id) => ({
+            assetId: id,
+            mediaRight: siteData.mediaMap.get(id) ?? null,
+          }))}
+          caption={typeof p.caption === 'string' ? p.caption : undefined}
+        />
+      );
+    }
+
+    if (block.name === 'InterviewQuote') {
+      return (
+        <InterviewQuote
+          quote={typeof p.quote === 'string' ? p.quote : ''}
+          speaker={typeof p.speaker === 'string' ? p.speaker : ''}
+          note={typeof p.note === 'string' ? p.note : undefined}
+        />
+      );
+    }
+
+    if (block.name === 'ProfileCard') {
+      return (
+        <ProfileCard
+          name={typeof p.name === 'string' ? p.name : ''}
+          role={typeof p.role === 'string' ? p.role : ''}
+          bio={typeof p.bio === 'string' ? p.bio : undefined}
+        />
+      );
+    }
+
+    if (block.name === 'FeatureCTA') {
+      return (
+        <FeatureCTA
+          title={typeof p.title === 'string' ? p.title : ''}
+          description={typeof p.description === 'string' ? p.description : undefined}
+          buttonLabel={typeof p.buttonLabel === 'string' ? p.buttonLabel : '詳しく見る →'}
+          href={typeof p.href === 'string' ? p.href : '/item/'}
+        />
+      );
+    }
+
+    return null;
+  })
+}

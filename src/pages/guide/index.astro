@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import ArticleCard from '@/components/cards/ArticleCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import { getPublishedSiteData, toArticleCardData } from '@/lib/site-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const data = getPublishedSiteData();
+const guides = data.articles
+  .filter((a) => a.frontmatter.category === 'guide')
+  .map((a) => toArticleCardData(a, data));
+
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '選び方ガイド' }];
+---
+
+<BaseLayout
+  title="選び方ガイド一覧 | rand."
+  description="ランドセルの選び方・時期・予算・素材・重さ・入学準備のガイド記事一覧です。"
+  canonicalPath="/guide/"
+  currentPath="/guide/"
+  forceNoIndex={guides.length === 0}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="GUIDE." ja="選び方ガイド" class="mt-2" />
+
+    {
+      guides.length === 0 ? (
+        <StateNotice
+          kind="empty"
+          title="公開中のガイド記事を準備しています"
+          description="一次情報をもとにした選び方ガイドを順次公開します。"
+          actionLabel="トップページへ戻る"
+          actionHref="/"
+        />
+      ) : (
+        <div class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+          {guides.map((art) => (
+            <ArticleCard article={art} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

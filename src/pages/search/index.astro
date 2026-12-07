@@ -1,0 +1,353 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import { buildSearchIndexPayload, getPublishedSiteData } from '@/lib/site-data';
+
+export const prerender = true;
+
+const data = getPublishedSiteData();
+const indexPayload = buildSearchIndexPayload(data);
+const defaultYear = indexPayload.currentAdmissionYear;
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: 'ランドセル絞り込み検索' }];
+---
+
+<!-- MASTER_SPEC §4 & §10: /search/ MUST ALWAYS be noindex, follow -->
+<BaseLayout
+  title="ランドセル絞り込み検索 | rand."
+  description="年度・色・価格帯・重量・ブランド・素材・タイプからランドセルを複合絞り込み検索できます。"
+  canonicalPath="/search/"
+  currentPath="/item/"
+  robotsContent="noindex, follow"
+>
+  <div class="rand-container pb-16" data-search-root>
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead
+      en="SEARCH."
+      ja="ランドセルを条件で絞り込む"
+      class="mt-2"
+    />
+
+    <!-- Filter Form (URL query synchronized, 44px accessible controls) -->
+    <form
+      id="rand-search-form"
+      class="mb-6 border border-ink bg-cream p-4 lg:p-6"
+      aria-label="ランドセル絞り込み条件"
+    >
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="f-year" class="mb-1 block text-xs font-bold text-ink">入学年度</label>
+          <select id="f-year" name="year" class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink">
+            <option value="all">すべての年度</option>
+            {indexPayload.years.map((yr) => (
+              <option value={yr} selected={yr === defaultYear}>{yr}年度</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="f-color" class="mb-1 block text-xs font-bold text-ink">カラー</label>
+          <select id="f-color" name="color" class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink">
+            <option value="">指定なし</option>
+            {indexPayload.colors.map((c) => (
+              <option value={c.slug}>{c.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="f-price" class="mb-1 block text-xs font-bold text-ink">価格帯（税込）</label>
+          <select id="f-price" name="price" class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink">
+            <option value="">指定なし</option>
+            <option value="under-60000">6万円未満</option>
+            <option value="60000-75000">6万円〜7.5万円</option>
+            <option value="over-75000">7.5万円超</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="f-weight" class="mb-1 block text-xs font-bold text-ink">重さ</label>
+          <select id="f-weight" name="weight" class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink">
+            <option value="">指定なし</option>
+            <option value="under-1100">1,100g未満（超軽量）</option>
+            <option value="under-1200">1,200g未満（軽量）</option>
+            <option value="under-1300">1,300g未満</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="f-brand" class="mb-1 block text-xs font-bold text-ink">ブランド</label>
+          <select id="f-brand" name="brand" class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink">
+            <option value="">指定なし</option>
+            {indexPayload.brands.map((b) => (
+              <option value={b.id}>{b.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="f-material" class="mb-1 block text-xs font-bold text-ink">素材</label>
+          <select id="f-material" name="material" class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink">
+            <option value="">指定なし</option>
+            {indexPayload.materials.map((m) => (
+              <option value={m}>{m}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="f-type" class="mb-1 block text-xs font-bold text-ink">タイプ</label>
+          <select id="f-type" name="type" class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink">
+            <option value="">指定なし</option>
+            {indexPayload.types.map((t) => (
+              <option value={t.slug}>{t.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="f-q" class="mb-1 block text-xs font-bold text-ink">キーワード</label>
+          <input
+            id="f-q"
+            name="q"
+            type="search"
+            placeholder="モデル名・色名など"
+            class="min-h-11 w-full rounded-[2px] border border-border-strong bg-paper px-3 text-sm text-ink"
+          />
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <div class="flex items-center gap-2">
+          <label for="f-sort" class="text-xs font-bold text-ink">並び替え</label>
+          <select id="f-sort" name="sort" class="min-h-11 rounded-[2px] border border-border-strong bg-paper px-3 text-xs text-ink">
+            <option value="neutral">標準順（中立）</option>
+            <option value="price-asc">価格が安い順</option>
+            <option value="price-desc">価格が高い順</option>
+            <option value="weight-asc">軽い順</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          id="rand-search-reset"
+          class="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-ink bg-paper px-4 text-xs font-bold text-ink hover:bg-feature/40"
+        >
+          条件をリセット
+        </button>
+      </div>
+    </form>
+
+    <p class="mb-4 text-xs font-bold text-ink" aria-live="polite" data-search-count>
+      該当件数：{indexPayload.items.filter((i) => i.admissionYear === defaultYear).length}件
+    </p>
+
+    <div
+      id="rand-search-results"
+      class="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8"
+      data-search-results
+    />
+
+    <div
+      id="rand-search-empty"
+      hidden
+      role="status"
+      class="rounded-[4px] border border-border bg-cream p-6 text-center"
+      data-ui-state="empty"
+    >
+      <p class="m-0 text-sm font-bold text-ink">条件に一致するランドセルが見つかりませんでした</p>
+      <p class="mt-2 mb-0 text-xs text-text-secondary">
+        価格・重量が未公表のモデルは該当条件から除外されます。条件を少し広げてお試しください。
+      </p>
+      <div class="mt-4">
+        <button
+          type="button"
+          id="rand-search-empty-reset"
+          class="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-ink bg-paper px-4 text-xs font-bold text-ink"
+        >
+          すべての条件を解除する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script
+    is:inline
+    id="search-default-year"
+    type="application/json"
+    set:html={JSON.stringify(defaultYear)}
+  />
+  <script>
+    import {
+      filterAndSortItems,
+      parseSearchQueryParams,
+      serializeSearchQueryParams,
+      type SearchFilterState,
+      type SearchIndexEntry,
+    } from '@/lib/search';
+
+    const form = document.getElementById('rand-search-form') as HTMLFormElement | null;
+    const resultsEl = document.getElementById('rand-search-results');
+    const emptyEl = document.getElementById('rand-search-empty');
+    const countEl = document.querySelector<HTMLElement>('[data-search-count]');
+    const resetBtn = document.getElementById('rand-search-reset');
+    const emptyResetBtn = document.getElementById('rand-search-empty-reset');
+    const defaultYearEl = document.getElementById('search-default-year');
+    const defaultYear = defaultYearEl ? (JSON.parse(defaultYearEl.textContent || '2028') as number) : 2028;
+
+    const statusLabels: Record<string, string> = {
+      upcoming: '発売予定',
+      sold_out: '完売',
+      discontinued: '終売',
+      unknown: '未確認',
+    };
+
+    function createCardElement(item: SearchIndexEntry): HTMLElement {
+      const article = document.createElement('article');
+      article.className = 'min-w-0';
+      article.dataset.itemId = item.itemId;
+
+      const link = document.createElement('a');
+      link.href = item.href;
+      link.className = 'group block text-ink no-underline';
+
+      const imgWrap = document.createElement('div');
+      imgWrap.className =
+        'relative flex aspect-square items-center justify-center rounded-[2px] bg-product p-3';
+      const bag = document.createElement('div');
+      bag.className = 'h-[56%] w-[46%] rounded-[10px_10px_13px_13px] border-2 border-ink/35';
+      bag.style.backgroundColor = item.primaryColorHex;
+      imgWrap.appendChild(bag);
+
+      const st = statusLabels[item.status];
+      if (st) {
+        const badge = document.createElement('span');
+        badge.className =
+          'absolute top-1.5 left-1.5 rounded-[2px] border border-ink bg-paper px-1.5 py-0.5 text-[10px] font-bold text-ink';
+        badge.textContent = st;
+        imgWrap.appendChild(badge);
+      }
+
+      const meta = document.createElement('p');
+      meta.className = 'mt-2 mb-0.5 text-[11px] leading-[1.4] text-text-secondary';
+      meta.textContent = `${item.brandName} / ${item.admissionYear}年度`;
+
+      const title = document.createElement('h3');
+      title.className = 'm-0 text-sm leading-[1.5] font-bold text-ink group-hover:underline lg:text-base';
+      title.textContent = item.name;
+
+      const price = document.createElement('p');
+      price.className = 'mt-1.5 mb-0 type-price text-ink';
+      price.textContent =
+        item.priceTaxIn !== null
+          ? `¥${item.priceTaxIn.toLocaleString('ja-JP')}（税込）`
+          : '価格：未公表';
+
+      const spec = document.createElement('p');
+      spec.className = 'mt-1 mb-0 text-xs text-text-secondary';
+      const weightStr =
+        item.weightGram !== null ? `約${item.weightGram.toLocaleString('ja-JP')}g` : '重量：未公表';
+      spec.textContent = item.material ? `${weightStr} / ${item.material}` : weightStr;
+
+      link.append(imgWrap, meta, title, price, spec);
+      article.appendChild(link);
+      return article;
+    }
+
+    function readFormState(): SearchFilterState {
+      if (!form) {
+        return parseSearchQueryParams(new URLSearchParams(), defaultYear);
+      }
+      const fd = new FormData(form);
+      const yearVal = String(fd.get('year') ?? '');
+      return {
+        year: yearVal === 'all' ? null : /^\d{4}$/.test(yearVal) ? Number(yearVal) : defaultYear,
+        color: String(fd.get('color') ?? ''),
+        price: String(fd.get('price') ?? '') as SearchFilterState['price'],
+        weight: String(fd.get('weight') ?? '') as SearchFilterState['weight'],
+        brand: String(fd.get('brand') ?? ''),
+        material: String(fd.get('material') ?? ''),
+        type: String(fd.get('type') ?? ''),
+        q: String(fd.get('q') ?? ''),
+        sort: String(fd.get('sort') ?? 'neutral') as SearchFilterState['sort'],
+      };
+    }
+
+    function applyStateToForm(state: SearchFilterState) {
+      if (!form) return;
+      const setVal = (name: string, val: string) => {
+        const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+        if (el) el.value = val;
+      };
+      setVal('year', state.year === null ? 'all' : String(state.year));
+      setVal('color', state.color);
+      setVal('price', state.price);
+      setVal('weight', state.weight);
+      setVal('brand', state.brand);
+      setVal('material', state.material);
+      setVal('type', state.type);
+      setVal('q', state.q);
+      setVal('sort', state.sort);
+    }
+
+    async function initSearch() {
+      const res = await fetch('/search-index.json');
+      if (!res.ok) return;
+      const payload = (await res.json()) as { items: SearchIndexEntry[] };
+      const allItems = payload.items ?? [];
+
+      const render = (state: SearchFilterState, syncUrl: boolean) => {
+        const filtered = filterAndSortItems(allItems, state);
+        if (countEl) countEl.textContent = `該当件数：${filtered.length}件`;
+        if (resultsEl && emptyEl) {
+          resultsEl.innerHTML = '';
+          if (filtered.length === 0) {
+            emptyEl.hidden = false;
+          } else {
+            emptyEl.hidden = true;
+            filtered.forEach((item) => resultsEl.appendChild(createCardElement(item)));
+          }
+        }
+        if (syncUrl) {
+          const qs = serializeSearchQueryParams(state, defaultYear);
+          window.history.replaceState(null, '', `${window.location.pathname}${qs}`);
+        }
+      };
+
+      const initialState = parseSearchQueryParams(new URLSearchParams(window.location.search), defaultYear);
+      applyStateToForm(initialState);
+      render(initialState, false);
+
+      form?.addEventListener('change', () => render(readFormState(), true));
+      form?.addEventListener('input', (e) => {
+        if ((e.target as HTMLElement)?.id === 'f-q') {
+          render(readFormState(), true);
+        }
+      });
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        render(readFormState(), true);
+      });
+
+      const doReset = () => {
+        const clean: SearchFilterState = {
+          year: defaultYear,
+          color: '',
+          price: '',
+          weight: '',
+          brand: '',
+          material: '',
+          type: '',
+          q: '',
+          sort: 'neutral',
+        };
+        applyStateToForm(clean);
+        render(clean, true);
+      };
+      resetBtn?.addEventListener('click', doReset);
+      emptyResetBtn?.addEventListener('click', doReset);
+    }
+
+    initSearch();
+  </script>
+</BaseLayout>

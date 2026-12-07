@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import SectionHead from '@/components/common/SectionHead.astro';
+import ReviewCard from '@/components/cards/ReviewCard.astro';
+import StateNotice from '@/components/ui/StateNotice.astro';
+import { getPublishedSiteData } from '@/lib/site-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/env';
+
+export const prerender = true;
+
+const data = getPublishedSiteData();
+const breadcrumbs = [{ label: 'TOP', href: '/' }, { label: '口コミ・体験談' }];
+---
+
+<BaseLayout
+  title="ランドセルの口コミ・体験談 | rand."
+  description="保護者の許諾をいただいた実体験の口コミ・購入理由・使用感をお届けします。"
+  canonicalPath="/voice/"
+  currentPath="/voice/"
+  forceNoIndex={data.reviews.length === 0}
+  jsonLd={[buildBreadcrumbJsonLd(breadcrumbs, getSiteUrl())]}
+>
+  <div class="rand-container pb-16">
+    <Breadcrumb items={breadcrumbs} />
+    <SectionHead en="VOICE." ja="先輩ママ・パパの口コミ・体験談" class="mt-2" />
+
+    {
+      data.reviews.length === 0 ? (
+        <StateNotice
+          kind="empty"
+          title="許諾済みの口コミ・体験談を募集中です"
+          description="実体験のみを匿名化・内容確認のうえ掲載します。架空の口コミは掲載しません。"
+          actionLabel="トップページへ戻る"
+          actionHref="/"
+        />
+      ) : (
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {data.reviews.map((rev) => (
+            <ReviewCard
+              review={rev}
+              brandName={data.brandMap.get(rev.brand_id)?.name ?? rev.brand_id}
+              itemName={rev.item_id ? data.itemMap.get(rev.item_id)?.name : undefined}
+            />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
