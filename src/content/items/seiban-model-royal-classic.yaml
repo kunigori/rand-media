@@ -1,0 +1,104 @@
+item_id: seiban-model-royal-classic
+brand_id: seiban
+slug: model-royal-classic
+name: モデルロイヤル クラシック
+publication_status: draft
+successor_item_id: null
+updated_at: "2026-12-08T13:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 64900
+    weight_gram: 1230
+    material: アンジュエール グロス / クラリーノ® エフ「レインガード® Fα」
+    inner_size:
+      width_mm: 235
+      height_mm: 310
+      depth_mm: 125
+    type: full-cover
+    warranty_info: 6年間無料修理保証（不注意による故障も無料修理／代替ランドセル無料貸出／保証書紛失時も対応可。一部対象外条件あり）
+    release_date: "2026-02-05"
+    status: available
+    official_url: https://www.seiban.co.jp/
+    source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+    source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.48-49
+    source_type: manufacturer_material
+    verified_at: null
+    verified_by: null
+    variants:
+      - variant_id: french-lilac
+        color_category: purple
+        color_name: フレンチライラック（アンジュエール グロス）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: sherbet-mint
+        color_category: blue
+        color_name: シャーベットミント（アンジュエール グロス）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: forest-green
+        color_category: green
+        color_name: フォレストグリーン（アンジュエール グロス）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: marine-blue
+        color_category: blue
+        color_name: マリンブルー（クラリーノ® エフ）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: navy
+        color_category: navy
+        color_name: ネイビー（クラリーノ® エフ）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: black
+        color_category: black
+        color_name: ブラック（クラリーノ® エフ）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: carmine-red
+        color_category: red
+        color_name: カーマインレッド（クラリーノ® エフ・直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: maple
+        color_category: brown
+        color_name: メイプル（クラリーノ® エフ・直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: milk-tea-beige
+        color_category: beige
+        color_name: ミルクティーベージュ（アンジュエール グロス・公式Web限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: vintage-pink
+        color_category: pink
+        color_name: ヴィンテージピンク（アンジュエール グロス・公式Web限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: ash-blue
+        color_category: blue
+        color_name: アッシュブルー（アンジュエール グロス・公式Web限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null

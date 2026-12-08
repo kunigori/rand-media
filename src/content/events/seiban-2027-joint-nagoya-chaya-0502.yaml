@@ -1,0 +1,24 @@
+event_id: seiban-2027-joint-nagoya-chaya-0502
+title: セイバン 2027年度 販売店合同展示会（イオンスタイル名古屋茶屋）
+publication_status: draft
+admission_year: 2027
+prefecture_code: "23"
+prefecture_slug: aichi
+venue_name: イオンスタイル名古屋茶屋
+address: 愛知県名古屋市港区西茶屋2-11
+start_date: "2026-05-02"
+end_date: "2026-05-03"
+start_at: null
+end_at: null
+status: completed
+reservation_required: null
+reservation_url: https://www.seiban.co.jp/
+official_url: https://www.seiban.co.jp/
+brand_ids:
+  - seiban
+source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.106
+source_type: manufacturer_material
+verified_at: null
+verified_by: null
+updated_at: "2026-12-08T13:00:00+09:00"

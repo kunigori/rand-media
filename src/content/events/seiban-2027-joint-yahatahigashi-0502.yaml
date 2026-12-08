@@ -1,0 +1,24 @@
+event_id: seiban-2027-joint-yahatahigashi-0502
+title: セイバン 2027年度 販売店合同展示会（イオン八幡東店（5月第1回））
+publication_status: draft
+admission_year: 2027
+prefecture_code: "40"
+prefecture_slug: fukuoka
+venue_name: イオン八幡東店（5月第1回）
+address: 福岡県北九州市八幡東区東田3-2-102
+start_date: "2026-05-02"
+end_date: "2026-05-03"
+start_at: null
+end_at: null
+status: completed
+reservation_required: null
+reservation_url: https://www.seiban.co.jp/
+official_url: https://www.seiban.co.jp/
+brand_ids:
+  - seiban
+source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.106
+source_type: manufacturer_material
+verified_at: null
+verified_by: null
+updated_at: "2026-12-08T13:00:00+09:00"

@@ -82,6 +82,18 @@
     2. **期限付き・撤回想定画像（UGC/期限付きメーカー画像）**: R2 `MEDIA_PRIVATE` から専用 Worker ルート（例 `/media/[asset_id]/[variant]`）経由で配信（Asset ではなく Worker 直処理、fail closed）。
     3. **静的ページの緊急停止**: 通常時は静的配信の速度・コスト（無制限無料）を維持し、緊急停止が必要な URL は ①`delivery_blocks` 登録＋緊急時の `run_worker_first` 対象化または Cloudflare Cache Purge + 修正ビルド再デプロイ、あるいは ②記事/口コミ詳細など撤回リスクのある一部パスのみ軽量チェックを行う設計を比較し、Phase 1-A/1-B で Workers リクエスト数上限（Free: 10万req/日）とトレードオフを検証して確定する。
 
+### ADR-008: `current_admission_year` の年次切替ルール（毎年2月に1年進める）
+
+- **ステータス**: `承認済み`（2026-12-08 運営者決定）
+- **背景**: ランドセルのアウトレット販売時期および各社新年度カタログの発表時期（例年2月前後）を考慮すると、カタログ未公開の年度を既定年度にすると図鑑・検索が0件になる。
+- **決定**: `src/content/editorial/site.yaml` の `current_admission_year` は**毎年2月に1年進める**運用とし、2026年12月時点では `2027` を既定とする。新年度モデル発表後は T05 手順に従い過年度仕様を保持したまま新年度 `versions[]` を追加し、2月に既定年度を切り替える。
+
+### ADR-009: `src/content.config.ts` における `articles` MDX カスタム loader 採用
+
+- **ステータス**: `承認済み`（2026-12-08 運営者承認）
+- **背景**: 正本 `MASTER_SPEC.md` が記事 frontmatter に `layout: article | feature | sponsored` を定義しているが、Astro 7 の `@astrojs/mdx` + `glob()` loader は frontmatter の `layout` を予約語（Astro レイアウトファイル import パス）として解釈し、`import Layout from "article"` の解決失敗でビルドエラーとなる。
+- **決定**: 正本仕様（`layout` フィールド）を維持したまま、`src/content.config.ts` の `articles` コレクションに YAML frontmatter＋本文を直接読み込み `articleFrontmatterSchema` で厳格検証するカスタム loader（`rand-mdx-articles`）を採用する。記事本文の描画は既存の安全な AST レンダラ（`parseMdxToBlocks` + `MdxBody.astro`）を引き続き使用する。
+
 ---
 
 ## 2. 未確定事項・人間確認待ち一覧

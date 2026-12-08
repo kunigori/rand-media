@@ -1,0 +1,24 @@
+event_id: seiban-2027-hiroshima-0613
+title: セイバン 2027年度 天使のはねランドセル展示会（広島産業会館）
+publication_status: draft
+admission_year: 2027
+prefecture_code: "34"
+prefecture_slug: hiroshima
+venue_name: 広島産業会館
+address: 広島県広島市南区比治山本町16-31 西展示館（広島産業文化センター 1階）第4展示場
+start_date: "2026-06-13"
+end_date: "2026-06-14"
+start_at: null
+end_at: null
+status: completed
+reservation_required: true
+reservation_url: https://www.seiban.co.jp/
+official_url: https://www.seiban.co.jp/
+brand_ids:
+  - seiban
+source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.105
+source_type: manufacturer_material
+verified_at: null
+verified_by: null
+updated_at: "2026-12-08T13:00:00+09:00"

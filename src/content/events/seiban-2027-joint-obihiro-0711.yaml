@@ -1,0 +1,24 @@
+event_id: seiban-2027-joint-obihiro-0711
+title: セイバン 2027年度 販売店合同展示会（イオン帯広店）
+publication_status: draft
+admission_year: 2027
+prefecture_code: "01"
+prefecture_slug: hokkaido
+venue_name: イオン帯広店
+address: 北海道帯広市西4条南20-1 2階 衣料品催事場
+start_date: "2026-07-11"
+end_date: "2026-07-12"
+start_at: null
+end_at: null
+status: completed
+reservation_required: null
+reservation_url: https://www.seiban.co.jp/
+official_url: https://www.seiban.co.jp/
+brand_ids:
+  - seiban
+source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.106
+source_type: manufacturer_material
+verified_at: null
+verified_by: null
+updated_at: "2026-12-08T13:00:00+09:00"

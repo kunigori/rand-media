@@ -1,0 +1,48 @@
+item_id: seiban-sugokaru-heart-ribbon
+brand_id: seiban
+slug: sugokaru-heart-ribbon
+name: スゴ軽 ハートリボン
+publication_status: draft
+successor_item_id: null
+updated_at: "2026-12-08T13:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 70400
+    weight_gram: 1130
+    material: アンジュエール グロス
+    inner_size:
+      width_mm: 250
+      height_mm: 320
+      depth_mm: 135
+    type: full-cover
+    warranty_info: 6年間無料修理保証（不注意による故障も無料修理／代替ランドセル無料貸出／保証書紛失時も対応可。一部対象外条件あり）
+    release_date: "2026-02-05"
+    status: available
+    official_url: https://www.seiban.co.jp/
+    source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+    source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.72-73
+    source_type: manufacturer_material
+    verified_at: null
+    verified_by: null
+    variants:
+      - variant_id: pastel-purple
+        color_category: purple
+        color_name: パステルパープル（公式Web限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: sherbet-mint
+        color_category: blue
+        color_name: シャーベットミント（公式Web限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: sherbet-pink
+        color_category: pink
+        color_name: シャーベットピンク（公式Web限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null

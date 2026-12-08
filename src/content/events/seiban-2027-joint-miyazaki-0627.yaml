@@ -1,0 +1,24 @@
+event_id: seiban-2027-joint-miyazaki-0627
+title: セイバン 2027年度 販売店合同展示会（イオン宮崎店（6月開催））
+publication_status: draft
+admission_year: 2027
+prefecture_code: "45"
+prefecture_slug: miyazaki
+venue_name: イオン宮崎店（6月開催）
+address: 宮崎県宮崎市新別府町江口862-1
+start_date: "2026-06-27"
+end_date: "2026-06-28"
+start_at: null
+end_at: null
+status: completed
+reservation_required: null
+reservation_url: https://www.seiban.co.jp/
+official_url: https://www.seiban.co.jp/
+brand_ids:
+  - seiban
+source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.106
+source_type: manufacturer_material
+verified_at: null
+verified_by: null
+updated_at: "2026-12-08T13:00:00+09:00"

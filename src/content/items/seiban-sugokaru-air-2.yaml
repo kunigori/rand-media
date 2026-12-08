@@ -1,0 +1,90 @@
+item_id: seiban-sugokaru-air-2
+brand_id: seiban
+slug: sugokaru-air-2
+name: スゴ軽 エアーⅡ
+publication_status: draft
+successor_item_id: null
+updated_at: "2026-12-08T13:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 64900
+    weight_gram: 890
+    material: アンジュエール グロス / クラリーノ® エフ「レインガード® Fα」
+    inner_size:
+      width_mm: 250
+      height_mm: 320
+      depth_mm: 135
+    type: full-cover
+    warranty_info: 6年間無料修理保証（不注意による故障も無料修理／代替ランドセル無料貸出／保証書紛失時も対応可。一部対象外条件あり）
+    release_date: "2026-02-05"
+    status: available
+    official_url: https://www.seiban.co.jp/
+    source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+    source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.70-71
+    source_type: manufacturer_material
+    verified_at: null
+    verified_by: null
+    variants:
+      - variant_id: black
+        color_category: black
+        color_name: ブラック
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: french-lilac
+        color_category: purple
+        color_name: フレンチライラック
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: sherbet-mint
+        color_category: blue
+        color_name: シャーベットミント
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: forest-green
+        color_category: green
+        color_name: フォレストグリーン
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: marine-blue
+        color_category: blue
+        color_name: マリンブルー
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: navy
+        color_category: navy
+        color_name: ネイビー
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: black-marine-blue
+        color_category: black
+        color_name: ブラック×マリンブルー
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: carmine-red
+        color_category: red
+        color_name: カーマインレッド（直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: maple
+        color_category: brown
+        color_name: メイプル（直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null

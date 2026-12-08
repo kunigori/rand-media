@@ -1,0 +1,24 @@
+event_id: seiban-2027-kishiwada-0620
+title: セイバン 2027年度 天使のはねランドセル展示会（南海浪切ホール）
+publication_status: draft
+admission_year: 2027
+prefecture_code: "27"
+prefecture_slug: osaka
+venue_name: 南海浪切ホール
+address: 大阪府岸和田市港緑町1-1 1階
+start_date: "2026-06-20"
+end_date: "2026-06-21"
+start_at: null
+end_at: null
+status: completed
+reservation_required: true
+reservation_url: https://www.seiban.co.jp/
+official_url: https://www.seiban.co.jp/
+brand_ids:
+  - seiban
+source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.105
+source_type: manufacturer_material
+verified_at: null
+verified_by: null
+updated_at: "2026-12-08T13:00:00+09:00"
