@@ -1,0 +1,55 @@
+item_id: seiban-sugokaru-petit-bouquet
+brand_id: seiban
+slug: sugokaru-petit-bouquet
+name: スゴ軽 プティブーケ
+publication_status: draft
+successor_item_id: null
+updated_at: "2026-12-08T13:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 72600
+    weight_gram: 1100
+    material: アンジュエール パール
+    inner_size:
+      width_mm: 250
+      height_mm: 320
+      depth_mm: 135
+    type: full-cover
+    warranty_info: 6年間無料修理保証（不注意による故障も無料修理／代替ランドセル無料貸出／保証書紛失時も対応可。一部対象外条件あり）
+    release_date: "2026-02-05"
+    status: available
+    official_url: https://www.seiban.co.jp/
+    source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+    source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.68-69
+    source_type: manufacturer_material
+    verified_at: null
+    verified_by: null
+    variants:
+      - variant_id: luna-pistache
+        color_category: green
+        color_name: ルナピスターシュ
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: luna-ciel
+        color_category: blue
+        color_name: ルナシエル
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: luna-lilac
+        color_category: purple
+        color_name: ルナライラック
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: pink-diamond
+        color_category: pink
+        color_name: ピンクダイヤモンド
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null

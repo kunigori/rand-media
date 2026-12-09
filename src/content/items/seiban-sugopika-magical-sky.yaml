@@ -1,0 +1,62 @@
+item_id: seiban-sugopika-magical-sky
+brand_id: seiban
+slug: sugopika-magical-sky
+name: スゴ光 マジカルスカイ
+publication_status: draft
+successor_item_id: null
+updated_at: "2026-12-08T13:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 74800
+    weight_gram: 1260
+    material: アンジュエール グロス
+    inner_size:
+      width_mm: 235
+      height_mm: 310
+      depth_mm: 125
+    type: full-cover
+    warranty_info: 6年間無料修理保証（不注意による故障も無料修理／代替ランドセル無料貸出／保証書紛失時も対応可。一部対象外条件あり）
+    release_date: "2026-02-05"
+    status: available
+    official_url: https://www.seiban.co.jp/
+    source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+    source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.76-77
+    source_type: manufacturer_material
+    verified_at: null
+    verified_by: null
+    variants:
+      - variant_id: sax-pearl-pink
+        color_category: blue
+        color_name: サックス×パールピンク
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: peach-pink-pearl-purple
+        color_category: pink
+        color_name: ピーチピンク×パールパープル
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: cassis-pink-pearl-pink
+        color_category: pink
+        color_name: カシスピンク×パールピンク
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: navy-pearl-purple
+        color_category: navy
+        color_name: ネイビー×パールパープル
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: french-lilac-pearl-pink
+        color_category: purple
+        color_name: フレンチライラック×パールピンク
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null

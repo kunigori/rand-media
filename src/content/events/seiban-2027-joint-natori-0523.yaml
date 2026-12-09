@@ -1,0 +1,24 @@
+event_id: seiban-2027-joint-natori-0523
+title: セイバン 2027年度 販売店合同展示会（イオンスタイル名取）
+publication_status: draft
+admission_year: 2027
+prefecture_code: "04"
+prefecture_slug: miyagi
+venue_name: イオンスタイル名取
+address: 宮城県名取市杜せきのした5-3-1 1階 イオンモール なとりコート
+start_date: "2026-05-23"
+end_date: "2026-05-24"
+start_at: null
+end_at: null
+status: completed
+reservation_required: null
+reservation_url: https://www.seiban.co.jp/
+official_url: https://www.seiban.co.jp/
+brand_ids:
+  - seiban
+source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.106
+source_type: manufacturer_material
+verified_at: null
+verified_by: null
+updated_at: "2026-12-08T13:00:00+09:00"

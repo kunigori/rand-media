@@ -1,0 +1,83 @@
+item_id: seiban-model-royal-crystal-new
+brand_id: seiban
+slug: model-royal-crystal-new
+name: モデルロイヤル クリスタル（新機能搭載）
+publication_status: draft
+successor_item_id: null
+updated_at: "2026-12-08T13:00:00+09:00"
+versions:
+  - admission_year: 2027
+    price_tax_in: 79200
+    weight_gram: 1340
+    material: アンジュエール グロス / アンジュエール パール
+    inner_size:
+      width_mm: 235
+      height_mm: 310
+      depth_mm: 125
+    type: full-cover
+    warranty_info: 6年間無料修理保証（不注意による故障も無料修理／代替ランドセル無料貸出／保証書紛失時も対応可。一部対象外条件あり）
+    release_date: "2026-02-05"
+    status: available
+    official_url: https://www.seiban.co.jp/
+    source_url: https://bookshelf.wisebook4.jp/html/taiheibook/58608/#1
+    source_ref: SEIBAN ランドセルカタログ 2027（2026年2月5日現在）p.43
+    source_type: manufacturer_material
+    verified_at: null
+    verified_by: null
+    variants:
+      - variant_id: sherbet-mint-jewel-white
+        color_category: blue
+        color_name: シャーベットミント×ジュエルホワイト（直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: sherbet-pink-baby-pink
+        color_category: pink
+        color_name: シャーベットピンク×ベビーピンク（直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: jewel-white-sherbet-mint
+        color_category: other
+        color_name: ジュエルホワイト×シャーベットミント（直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: french-lilac-pastel-purple
+        color_category: purple
+        color_name: フレンチライラック×パステルパープル（直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: aqua-sherbet-mint
+        color_category: blue
+        color_name: アクア×シャーベットミント（直営限定）
+        asset_id: null
+        price_tax_in: null
+        weight_gram: null
+        status: null
+      - variant_id: luna-pistache-jewel-white
+        color_category: green
+        color_name: ルナピスターシュ×ジュエルホワイト（パール・直営限定）
+        asset_id: null
+        price_tax_in: 83600
+        weight_gram: null
+        status: null
+      - variant_id: pink-diamond-jewel-white
+        color_category: pink
+        color_name: ピンクダイヤモンド×ジュエルホワイト（パール・直営限定）
+        asset_id: null
+        price_tax_in: 83600
+        weight_gram: null
+        status: null
+      - variant_id: cassis-pink-baby-pink
+        color_category: pink
+        color_name: カシスピンク×ベビーピンク（公式Web限定）
+        asset_id: null
+        price_tax_in: 79200
+        weight_gram: null
+        status: null
